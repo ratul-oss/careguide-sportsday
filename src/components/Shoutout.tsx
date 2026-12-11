@@ -126,7 +126,7 @@ export function ShoutoutOverlay({ shout, pending, sound, onDone }: { shout: Shou
     const win = sideLabel(sport!, m!.winner === 'A' ? m!.sideA : m!.sideB, mm)
     const lose = sideLabel(sport!, m!.winner === 'A' ? m!.sideB : m!.sideA, mm)
     const players = win.team?.players ?? []
-    const next = m!.group ? undefined : childrenOf(sport!, m!.id)[0]
+    const next = m!.group ? undefined : childrenOf(sport!, m!.id).find((c) => [c.sideA, c.sideB].some((s) => s?.type === 'winnerOf' && s.ref === m!.id))
     const gst = m!.group ? groupStandings(sport!, m!.group) : null
     const gpos = gst && win.teamId ? gst.rows.findIndex((r) => r.teamId === win.teamId) + 1 : 0
     const gwins = gst && win.teamId ? gst.rows.find((r) => r.teamId === win.teamId)?.w ?? 0 : 0

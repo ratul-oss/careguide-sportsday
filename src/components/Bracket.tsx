@@ -19,7 +19,9 @@ interface Node { m: Match; x: number; y: number; col: number }
 
 function layout(full: Sport) {
   // group-stage matches are shown as group tables, not in the tree
-  const sport = full.matches.some((m) => m.group) ? { ...full, matches: full.matches.filter((m) => !m.group) } : full
+  // the 3rd-place match hangs below the tree in the final's column
+  const sport = { ...full, matches: full.matches.filter((m) => !m.group && m.round !== '3rd place') }
+  const extras = full.matches.filter((m) => !m.group && m.round === '3rd place')
   const rounds = roundsOf(sport)
   const mm = matchById(sport)
   const feeders = (m: Match) => [m.sideA, m.sideB].filter((s): s is NonNullable<SideRef> => s?.type === 'winnerOf').map((s) => mm.get(s.ref)).filter(Boolean) as Match[]
@@ -40,9 +42,16 @@ function layout(full: Sport) {
     return y
   }
   roots.forEach(place)
+  const lastCol = Math.max(0, rounds.length - 1)
+  let extraH = 0
+  for (const m of extras) {
+    const y = slot * UNIT + 30 + extraH
+    nodes.set(m.id, { m, x: lastCol * (W + GAP_X), y, col: lastCol })
+    extraH += UNIT + 30
+  }
   const edges: { from: Node; to: Node }[] = []
   for (const n of nodes.values()) for (const f of feeders(n.m)) edges.push({ from: nodes.get(f.id)!, to: n })
-  return { nodes: [...nodes.values()], edges, rounds, width: rounds.length * (W + GAP_X) - GAP_X, height: Math.max(1, slot) * UNIT - 22 }
+  return { nodes: [...nodes.values()], edges, rounds, width: rounds.length * (W + GAP_X) - GAP_X, height: Math.max(1, slot) * UNIT - 22 + extraH }
 }
 
 export function Bracket({ sport, focusTeam, fit }: { sport: Sport; focusTeam?: string; fit?: { w: number; h: number } }) {
@@ -117,6 +126,7 @@ export function Bracket({ sport, focusTeam, fit }: { sport: Sport; focusTeam?: s
                   className={`glass absolute rounded-xl px-3 py-2 ${isFinal ? 'ring-2 ring-brand' : ''} ${status === 'live' ? 'ring-2 ring-live/70' : ''}`}
                   style={{ left: n.x, top: n.y + HEAD, width: W, height: H }}
                 >
+                  {n.m.round === '3rd place' && <div className="absolute -top-6 left-0 font-head text-xs font-extrabold uppercase tracking-[0.25em] text-brand">3rd place</div>}
                   <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-soft">
                     <span className="truncate">{shortId(n.m.id)}{n.m.seq ? '' : ` · ${n.m.court}`}</span>
                     <span className="flex items-center gap-1.5">

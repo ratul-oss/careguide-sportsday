@@ -5,7 +5,7 @@ import { ArrowLeft, Clock3, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
-import { hasBye, matchById, possibleTeams, teamPath, groupStandings, courtLabel, whenLabel } from '../lib/bracket'
+import { hasBye, matchById, possibleTeams, resolveTeam, teamPath, groupStandings, courtLabel, whenLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { PageShell } from '../components/layout'
 import { Avatar, SectionTitle, SportChip } from '../components/brand'
@@ -119,7 +119,11 @@ export function TeamPage() {
     const st = groupStandings(sport, g)
     return st.complete && st.rows.findIndex((r) => r.teamId === team.id) >= 2 ? { round: `Group ${g}` } : null
   })()
-  const eliminated = groupOut ?? path.find((m) => !m.group && m.winner && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).includes(team.id) && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).length === 1)
+  // a team that lost its semi-final still plays for 3rd place: no "out" badge until that is decided
+  const third = path.find((m) => m.round === '3rd place' && m.winner)
+  const thirdPlace = third ? (resolveTeam(sport, third.winner === 'A' ? third.sideA : third.sideB, mm) === team.id ? '3rd place' : '4th place') : null
+  const stillToPlay = path.some((m) => !m.winner && !m.group)
+  const eliminated = groupOut ?? (thirdPlace || stillToPlay ? null : path.find((m) => !m.group && m.winner && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).includes(team.id) && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).length === 1))
   const first = firstMatchOf(sport, team.id)
   return (
     <PageShell>
@@ -141,6 +145,7 @@ export function TeamPage() {
                 {first && <span className="inline-flex items-center gap-1"><Clock3 className="h-4 w-4" /> First match {whenLabel(first)}</span>}
                 {first && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {courtLabel(first)}</span>}
                 {hasBye(sport, team.id) && <span className="rounded-full bg-white/10 px-2 font-bold">Bye to {first?.round}</span>}
+                {thirdPlace && <span className="rounded-full bg-brand/20 px-2 font-bold text-brand">Finished {thirdPlace}</span>}
                 {eliminated && <span className="rounded-full bg-white/10 px-2 font-bold">Out in {eliminated.round}</span>}
               </div>
             </div>

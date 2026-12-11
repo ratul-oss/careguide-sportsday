@@ -1,8 +1,8 @@
 /**
- * team: a fixed team · winnerOf: the winner of another match ·
+ * team: a fixed team · winnerOf / loserOf: the winner / loser of another match ·
  * group: the team finishing `pos` (1 = winner, 2 = runner-up) in group `ref`
  */
-export type SideRef = { type: 'team' | 'winnerOf' | 'group'; ref: string; pos?: number } | null
+export type SideRef = { type: 'team' | 'winnerOf' | 'loserOf' | 'group'; ref: string; pos?: number } | null
 
 export interface EventInfo {
   name: string
@@ -55,6 +55,7 @@ export interface Sport {
   order?: number
   tba?: boolean // teams not decided yet: the public site shows "To be announced"
   open?: boolean // "open for all": no teams or knockout, anyone can turn up and play
+  referee?: string // shown on the sport's poster and rules card
   sequential?: boolean // no clock times: matches are played one after another in fixture order (Match 1, 2, ...)
 }
 
@@ -71,7 +72,7 @@ export interface AppState {
   players: Record<string, Player>
 }
 
-export const ROUND_ORDER = ['Group stage', 'Round 1', 'Round of 16', 'Quarter-final', 'Semi-final', 'Final']
+export const ROUND_ORDER = ['Group stage', 'Round 1', 'Round of 16', 'Quarter-final', 'Semi-final', '3rd place', 'Final']
 export const roundIndex = (r: string) => {
   const i = ROUND_ORDER.indexOf(r)
   return i < 0 ? 0 : i

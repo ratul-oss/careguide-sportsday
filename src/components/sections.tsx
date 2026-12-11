@@ -582,7 +582,7 @@ export function SportPoster({ sport }: { sport: Sport }) {
           ))}
         </div>
         <div className="mt-8 grid gap-6 sm:grid-cols-3">
-          {(sport.open ? [['When', 'Any time during the event'], ['Format', 'Open play, no knockout'], ['Venue', sport.venue]] : (sport.sequential ? [['Play', 'In order: Match 1, 2, 3 …'], ['The final', f ? `Match ${f.no}` : '—'], ['Venue', sport.venue]] : [['First serve', sorted[0] ? fmt12(sorted[0].start) : '—'], ['The final', f ? `${fmt12(f.start)} · ${f.court}` : '—'], ['Venue', sport.venue]])).map(([k, v]) => (
+          {(sport.open ? [['When', 'Any time during the event'], ['Format', 'Open play, no knockout'], ['Venue', sport.venue]] : (sport.sequential ? [['Play', 'In order: Match 1, 2, 3 …'], ['The final', f ? `Match ${f.no}` : '—'], ['Venue', sport.venue]] : [['First serve', sorted[0] ? fmt12(sorted[0].start) : '—'], ['The final', f ? `${fmt12(f.start)} · ${f.court}` : '—'], sport.referee ? ['Referee', sport.referee] : ['Venue', sport.venue]])).map(([k, v]) => (
             <div key={k} className="border-t-2 border-brand pt-3">
               <div className="text-sm text-soft">{k}</div>
               <div className="font-head text-2xl font-extrabold">{v}</div>
@@ -590,7 +590,7 @@ export function SportPoster({ sport }: { sport: Sport }) {
           ))}
         </div>
         <div className="mt-8 flex flex-wrap justify-between gap-2 font-head font-bold">
-          <span>{sport.open ? 'Open play · come and go as you like' : sport.matches.some((m) => m.group) ? `${sport.format} · group stage, top two go through, then knockout` : `${sport.format} · lose once and you're out`}</span>
+          <span>{sport.open ? 'Open play · come and go as you like' : sport.matches.some((m) => m.group) ? `${sport.format} · group stage, top two go through, then knockout` : sport.matches.some((m) => m.round === '3rd place') ? `${sport.format} · semi-finals, then a final and a 3rd-place match: every team plays twice` : `${sport.format} · lose once and you're out`}</span>
           <span className="text-brand">{sport.open ? 'Everyone is welcome' : 'Report 5 min before your match'}</span>
         </div>
       </div>
@@ -627,7 +627,8 @@ export function Rules() {
               <ul className="mt-3 space-y-1 text-sm text-soft">
                 <li>{s.matchMinutes} min per match slot</li>
                 <li>{s.venue} · {s.courts.join(', ')}</li>
-                <li>{s.tba ? 'Teams to be announced' : `${s.teams.length} ${s.teamType === 'doubles' ? 'doubles teams' : 'squads'}`} · {s.matches.some((m) => m.group) ? 'groups + knockout' : 'knockout'}</li>
+                {s.referee && <li>Referee: {s.referee}</li>}
+                <li>{s.tba ? 'Teams to be announced' : `${s.teams.length} ${s.teamType === 'doubles' ? 'doubles teams' : 'squads'}`} · {s.matches.some((m) => m.group) ? 'groups + knockout' : s.matches.some((m) => m.round === '3rd place') ? 'semi-finals, final + 3rd place' : 'knockout'}</li>
               </ul>
             </>
           )}
@@ -635,9 +636,9 @@ export function Rules() {
       ))}
       <div className="glass rounded-2xl p-5 sm:col-span-2 lg:col-span-5">
         <div className="grid gap-4 text-sm text-soft sm:grid-cols-3">
-          <p><span className="font-head font-bold text-white">Groups, then knockout.</span> Badminton starts with groups: everyone plays everyone in their group and the top two go through. From the Round of 16 on (and in Futsal) it is knockout: lose once and you are out.</p>
+          <p><span className="font-head font-bold text-white">Groups, then knockout.</span> Badminton starts with groups: everyone plays everyone in their group and the top two go through. From the Round of 16 on it is knockout: lose once and you are out. Futsal: two semi-finals, then the winners play the final and the losers play for 3rd place, so every team plays twice.</p>
           <p><span className="font-head font-bold text-white">Be on time.</span> Report to your court 5 minutes before your match. Times are first serve, Dhaka time.</p>
-          <p><span className="font-head font-bold text-white">Clash-free.</span> Nobody is booked in two matches at once; there are at least {state.event.minGapMinutes} minutes between your games.</p>
+          <p><span className="font-head font-bold text-white">In order.</span> Badminton has no clock times: matches are played one after another (Match 1, 2, 3 …) as courts free up. Keep an eye on the order of play.</p>
         </div>
       </div>
     </div>

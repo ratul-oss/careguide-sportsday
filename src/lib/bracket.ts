@@ -84,7 +84,7 @@ export function groupStandings(sport: Sport, group: string): Standing {
 export function feedersOf(sport: Sport, m: Match): Match[] {
   const out: Match[] = []
   for (const s of [m.sideA, m.sideB]) {
-    if (s?.type === 'winnerOf') { const f = sport.matches.find((x) => x.id === s.ref); if (f) out.push(f) }
+    if (s?.type === 'winnerOf' || s?.type === 'loserOf') { const f = sport.matches.find((x) => x.id === s.ref); if (f) out.push(f) }
     if (s?.type === 'group') out.push(...sport.matches.filter((x) => x.group === s.ref))
   }
   return [...new Set(out)]
@@ -100,7 +100,8 @@ export function resolveTeam(sport: Sport, side: SideRef, mm = matchById(sport)):
   }
   const feeder = mm.get(side.ref)
   if (!feeder || !feeder.winner) return null
-  return resolveTeam(sport, feeder.winner === 'A' ? feeder.sideA : feeder.sideB, mm)
+  const wantA = (feeder.winner === 'A') !== (side.type === 'loserOf')
+  return resolveTeam(sport, wantA ? feeder.sideA : feeder.sideB, mm)
 }
 
 /** Every team that could still arrive in this side. */
@@ -113,7 +114,7 @@ export function possibleTeams(sport: Sport, side: SideRef, mm = matchById(sport)
   }
   const feeder = mm.get(side.ref)
   if (!feeder) return []
-  if (feeder.winner) return possibleTeams(sport, feeder.winner === 'A' ? feeder.sideA : feeder.sideB, mm)
+  if (feeder.winner) return possibleTeams(sport, (feeder.winner === 'A') !== (side.type === 'loserOf') ? feeder.sideA : feeder.sideB, mm)
   return [...possibleTeams(sport, feeder.sideA, mm), ...possibleTeams(sport, feeder.sideB, mm)]
 }
 
@@ -129,14 +130,15 @@ export function sideLabel(sport: Sport, side: SideRef, mm = matchById(sport), tm
   const tid = resolveTeam(sport, side, mm)
   if (tid) return { teamId: tid, team: tm.get(tid) ?? null, label: tm.get(tid)?.name ?? tid, pending: false }
   if (side?.type === 'winnerOf') return { teamId: null, team: null, label: `Winner ${shortId(side.ref)}`, pending: true }
+  if (side?.type === 'loserOf') return { teamId: null, team: null, label: `Loser ${shortId(side.ref)}`, pending: true }
   if (side?.type === 'group') return { teamId: null, team: null, label: `${side.pos === 2 ? 'Runner-up' : 'Winner'} Group ${side.ref}`, pending: true }
   return { teamId: null, team: null, label: 'TBD', pending: true }
 }
 
-/** Matches that take the winner of `matchId`. */
+/** Matches that take the winner (or loser) of `matchId`. */
 export const childrenOf = (sport: Sport, matchId: string) => {
   const g = sport.matches.find((m) => m.id === matchId)?.group
-  const feeds = (s: SideRef) => (s?.type === 'winnerOf' && s.ref === matchId) || (!!g && s?.type === 'group' && s.ref === g)
+  const feeds = (s: SideRef) => ((s?.type === 'winnerOf' || s?.type === 'loserOf') && s.ref === matchId) || (!!g && s?.type === 'group' && s.ref === g)
   return sport.matches.filter((m) => feeds(m.sideA) || feeds(m.sideB))
 }
 
