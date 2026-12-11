@@ -273,6 +273,7 @@ export function PlayerSchedule({ name, onOpen }: { name: string; onOpen?: () => 
         <Avatar name={name} photo={state.players[name]?.photo} size={64} color="#F58C45" />
         <div className="min-w-0">
           <div className="truncate font-head text-2xl font-extrabold">{name}</div>
+          {state.players[name]?.title && <div className="text-xs font-bold uppercase tracking-widest text-brand-soft">{state.players[name]!.title}</div>}
           <div className="text-sm text-soft">{sports.join(' · ') || 'No sports'}</div>
         </div>
       </div>
@@ -342,7 +343,10 @@ export function TeamCard({ sport, teamId, index }: { sport: Sport; teamId: strin
               ) : (
                 <div key={p} className="flex items-center gap-2">
                   <Avatar name={p} photo={state.players[p]?.photo} size={30} color={color} />
-                  <span className="truncate font-head text-[15px] font-extrabold">{p}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-head text-[15px] font-extrabold leading-tight">{p}</span>
+                    {state.players[p]?.title && <span className="block truncate text-[11px] font-semibold uppercase tracking-wider text-brand-soft">{state.players[p]!.title}</span>}
+                  </span>
                 </div>
               ),
             )}

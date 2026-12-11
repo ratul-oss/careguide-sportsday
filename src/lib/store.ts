@@ -9,7 +9,7 @@
  *   log/{autoId} · drafts/{email}
  */
 import {
-  collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query,
+  collection, deleteDoc, deleteField, doc, getDoc, getDocFromServer, getDocs, limit, onSnapshot, orderBy, query,
   runTransaction, serverTimestamp, setDoc, writeBatch, type DocumentData, type Unsubscribe,
 } from 'firebase/firestore'
 import { app, db, firebaseEnabled } from './firebase'
@@ -248,11 +248,22 @@ export function watchUser(cb: (u: AdminUser | null, loading: boolean) => void): 
     unsub = m.onAuthStateChanged(auth, async (u) => {
     if (!u?.email) return cb(null, false)
     cb({ email: u.email.toLowerCase(), name: u.displayName ?? u.email, photo: u.photoURL ?? undefined, role: null }, true)
+    // The connection may not be ready right after page load ("client is offline"), so retry
+    // before deciding someone has no access. A permission error means: not an admin.
     let role: AdminUser['role'] = null
-    try {
-      const snap = await getDoc(doc(db!, 'admins', u.email.toLowerCase()))
-      role = snap.exists() ? ((snap.data().role as AdminUser['role']) ?? 'admin') : null
-    } catch { role = null }
+    for (let attempt = 0; attempt < 6 && !cancelled; attempt++) {
+      try {
+        const ref = doc(db!, 'admins', u.email.toLowerCase())
+        let snap = await getDoc(ref)
+        if (!snap.exists() && snap.metadata.fromCache) snap = await getDocFromServer(ref)
+        role = snap.exists() ? ((snap.data().role as AdminUser['role']) ?? 'admin') : null
+        break
+      } catch (e) {
+        if ((e as { code?: string }).code === 'permission-denied') { role = null; break }
+        await new Promise((r) => setTimeout(r, 1000 + attempt * 1000))
+      }
+    }
+    if (cancelled) return
     cb({ email: u.email.toLowerCase(), name: u.displayName ?? u.email, photo: u.photoURL ?? undefined, role }, false)
     })
   })

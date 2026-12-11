@@ -131,7 +131,7 @@ export function TeamPage() {
                 <Avatar name={p} photo={state.players[p]?.photo} size={64} color={color} />
                 <div>
                   <div className="font-head text-lg font-extrabold">{p}</div>
-                  <div className="text-xs text-soft">{i === 0 ? 'Captain' : 'Player'}</div>
+                  <div className="text-xs text-soft">{state.players[p]?.title ?? (i === 0 ? 'Captain' : 'Player')}</div>
                 </div>
               </Link>
             ))}

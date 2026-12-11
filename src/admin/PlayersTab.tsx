@@ -25,6 +25,7 @@ function Row({ name }: { name: string }) {
   const { confirm, toast } = useAdminUi()
   const p = draft.players[name]
   const [val, setVal] = useState(name)
+  const [title, setTitle] = useState(p.title ?? '')
   const file = useRef<HTMLInputElement>(null)
   const livePhoto = live.players[name]?.photo ?? p.photo
   const inLive = !!live.players[name]
@@ -46,11 +47,18 @@ function Row({ name }: { name: string }) {
         <span className="absolute inset-0 grid place-items-center rounded-full bg-black/55 opacity-0 transition group-hover:opacity-100"><Camera className="h-5 w-5" /></span>
       </button>
       <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = '' }} />
+      <div className="flex min-w-[160px] flex-1 flex-col">
       <input value={val} onChange={(e) => setVal(e.target.value)} onBlur={() => {
         if (val.trim() === name) return
         if (draft.players[val.trim()]) { toast('A player with that name already exists', 'err'); setVal(name); return }
         update((s) => renamePlayer(s, name, val))
       }} className="min-w-[160px] flex-1 rounded-lg bg-transparent px-2 py-1 font-head font-extrabold outline-none hover:bg-white/5 focus:bg-white/8 focus:ring-1 focus:ring-brand" aria-label="Player name" />
+      <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => {
+        const t = title.trim()
+        if (t === (p.title ?? '')) return
+        update((s) => (s.players[name] ? { ...s, players: { ...s.players, [name]: t ? { ...s.players[name], title: t } : (({ title: _drop, ...rest }) => rest)(s.players[name]) } } : s))
+      }} placeholder="Title (optional), e.g. Country Manager" className="rounded-lg bg-transparent px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-brand-soft outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-soft/40 hover:bg-white/5 focus:bg-white/8 focus:ring-1 focus:ring-brand" aria-label="Title" />
+      </div>
       <div className="flex flex-wrap gap-1">
         {draft.sports.map((s) => {
           const on = !!p.sports?.includes(s.id)

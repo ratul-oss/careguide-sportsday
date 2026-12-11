@@ -174,6 +174,7 @@ export function ShoutoutOverlay({ shout, pending, sound, onDone }: { shout: Shou
                     <Avatar name={p} photo={state.players[p]?.photo} size={photo} color={color} ring={false} />
                   </motion.div>
                   <div className={`mt-3 font-head font-extrabold leading-tight ${n > 4 ? 'max-w-[13vw] text-[1.15vw]' : 'max-w-[22vw] text-[1.6vw]'}`}>{p}</div>
+                  {state.players[p]?.title && <div className={`mt-1 font-head font-bold uppercase tracking-widest text-brand ${n > 4 ? 'text-[0.8vw]' : 'text-[1vw]'}`}>{state.players[p]!.title}</div>}
                 </motion.div>
               ))}
             </div>

@@ -50,6 +50,7 @@ export interface Player {
   name: string // unique key
   photo?: string // relative path (players/x.jpg) or data: URL uploaded by an admin
   sports?: string[] // sport ids the player signed up for (their pool)
+  title?: string // optional job title shown under the name, e.g. "Country Manager"
 }
 
 export interface AppState {
