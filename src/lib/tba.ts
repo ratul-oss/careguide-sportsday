@@ -13,10 +13,11 @@ export const TBA = 'TBA'
  * never two at once for the same player. `busy` is shared across sports, so a player who is on a
  * Badminton court holds back their Futsal match until they are free (sports are filled in their order).
  */
-function markSequential(s: Sport, busy: Set<string>): Sport {
+function markSequential(s: Sport, busy: Map<string, string>): Sport {
   const order = [...s.matches].sort((a, b) => (a.no ?? 0) - (b.no ?? 0) || a.start.localeCompare(b.start))
   const tm = teamById(s)
   const on = new Set<string>()
+  const wait = new Map<string, string>()
   for (const m of order) {
     if (on.size >= s.courts.length) break
     if (m.winner) continue
@@ -24,17 +25,23 @@ function markSequential(s: Sport, busy: Set<string>): Sport {
     const b = resolveTeam(s, m.sideB)
     if (!a || !b) continue
     const players = [...(tm.get(a)?.players ?? []), ...(tm.get(b)?.players ?? [])]
-    if (players.some((p) => busy.has(p))) continue
-    players.forEach((p) => busy.add(p))
+    const blockers = [...new Set(players.filter((p) => busy.has(p)).map((p) => busy.get(p)!))]
+    if (blockers.length) {
+      // only the first match held back by another sport gets the note (the court is free for it)
+      const others = blockers.filter((b) => b !== s.name)
+      if (others.length && !wait.size) wait.set(m.id, others.join(' & '))
+      continue
+    }
+    players.forEach((p) => busy.set(p, s.name))
     on.add(m.id)
   }
-  return { ...s, matches: s.matches.map((m) => ({ ...m, seq: true, onCourt: on.has(m.id) })) }
+  return { ...s, matches: s.matches.map((m) => ({ ...m, seq: true, onCourt: on.has(m.id), waitFor: on.has(m.id) || on.size >= s.courts.length ? undefined : wait.get(m.id) })) }
 }
 
 export function maskTba(input: AppState): AppState {
   let state = input
   if (input.sports.some((s) => s.sequential)) {
-    const busy = new Set<string>()
+    const busy = new Map<string, string>()
     const marked = new Map<string, Sport>()
     for (const s of [...input.sports].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) if (s.sequential && !s.open && !s.tba) marked.set(s.id, markSequential(s, busy))
     state = { ...input, sports: input.sports.map((s) => marked.get(s.id) ?? s) }

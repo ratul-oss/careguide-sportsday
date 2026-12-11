@@ -40,6 +40,8 @@ export interface Match {
   /** public view only (not stored): the sport plays in order, and this match is on court now */
   seq?: boolean
   onCourt?: boolean
+  /** public view only: the court is free but some players are on court in this other sport */
+  waitFor?: string
 }
 
 export interface Sport {
