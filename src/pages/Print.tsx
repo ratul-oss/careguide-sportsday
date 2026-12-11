@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { allMatches, useLive } from '../lib/live'
-import { sideLabel, shortId, roundLabel } from '../lib/bracket'
+import { sideLabel, shortId, roundLabel, courtLabel, whenLabel } from '../lib/bracket'
 import { fmt12, longDate } from '../lib/time'
 import { LogoTile, SportChip } from '../components/brand'
 import { Bracket } from '../components/Bracket'
@@ -43,7 +43,7 @@ export function PrintView() {
               const fmt = (l: typeof a) => (l.team ? (sport.teamType === 'doubles' ? `${l.team.name} ${l.team.players.join(' & ')}` : l.team.name) : l.label)
               return (
                 <tr key={m.id} className="border-t border-white/10">
-                  <td className="py-1 font-bold">{fmt12(m.start)}</td><td>{sport.name}</td><td>{m.court}</td><td>{roundLabel(m)} · {shortId(m.id)}</td>
+                  <td className="py-1 font-bold">{whenLabel(m, sport)}</td><td>{sport.name}</td><td>{courtLabel(m, sport)}</td><td>{roundLabel(m)} · {shortId(m.id)}</td>
                   <td className={m.winner === 'A' ? 'font-bold text-brand' : ''}>{fmt(a)}</td>
                   <td className={m.winner === 'B' ? 'font-bold text-brand' : ''}>{fmt(b)}</td>
                   <td>{m.score ?? ''}</td>

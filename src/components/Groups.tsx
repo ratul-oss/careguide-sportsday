@@ -20,7 +20,7 @@ export function GroupTables({ sport, compact = false, tv = false }: { sport: Spo
     <div className={`grid gap-4 ${tv ? 'grid-cols-4' : 'sm:grid-cols-2 xl:grid-cols-4'}`}>
       {groups.map((g, gi) => {
         const st = groupStandings(sport, g)
-        const ms = sport.matches.filter((m) => m.group === g).sort((a, b) => a.start.localeCompare(b.start))
+        const ms = sport.matches.filter((m) => m.group === g).sort((a, b) => (a.no ?? 0) - (b.no ?? 0) || a.start.localeCompare(b.start))
         return (
           <motion.div key={g} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (gi % 4) * 0.06 }} className={`glass relative overflow-hidden rounded-2xl ${tv ? 'p-3' : 'p-4'}`}>
             <span className="absolute inset-x-0 top-0 h-1" style={{ background: color }} />
@@ -75,14 +75,14 @@ export function GroupTables({ sport, compact = false, tv = false }: { sport: Spo
                   const status = matchStatus(m, clock)
                   return (
                     <li key={m.id} className="flex items-center gap-2">
-                      <span className="w-14 shrink-0 font-semibold tabular-nums text-soft">{fmt12(m.start)}</span>
+                      <span className="w-14 shrink-0 font-semibold tabular-nums text-soft">{m.seq ? `M${m.no}` : fmt12(m.start)}</span>
                       <span className="min-w-0 flex-1 truncate">
                         <span className={m.winner === 'A' ? 'font-bold text-brand' : ''}>{a.team?.name ?? a.label}</span>
                         <span className="text-soft"> v </span>
                         <span className={m.winner === 'B' ? 'font-bold text-brand' : ''}>{b.team?.name ?? b.label}</span>
                         {m.score && <span className="ml-1 text-soft">· {m.score}</span>}
                       </span>
-                      {status === 'live' ? <StatusBadge status={status} compact /> : <span className="shrink-0 text-[10px] text-soft">{m.court}</span>}
+                      {status === 'live' ? <StatusBadge status={status} compact /> : m.seq ? null : <span className="shrink-0 text-[10px] text-soft">{m.court}</span>}
                     </li>
                   )
                 })}

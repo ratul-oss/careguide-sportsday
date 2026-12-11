@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import type { AppState, Sport } from '../lib/types'
 import { sportColor } from '../lib/types'
-import { champion, finalOf, hasBye, possibleTeams, teamPath, matchById, roundLabel } from '../lib/bracket'
+import { champion, finalOf, hasBye, possibleTeams, teamPath, matchById, roundLabel, courtLabel, whenLabel } from '../lib/bracket'
 import { eventInstant, fmt12, humanDuration, longDate, toMin } from '../lib/time'
 import { allMatches, matchStatus, useLive, type FlatMatch } from '../lib/live'
 import { Avatar, AvatarStack, LogoTile, SectionTitle, SportChip, SportIcon, Stars, Stripes, lighten } from './brand'
@@ -159,8 +159,10 @@ export function OrderOfPlay({ filter }: { filter: string }) {
   const groups = useMemo(() => {
     const g = new Map<string, FlatMatch[]>()
     for (const f of flat) {
-      if (!g.has(f.m.start)) g.set(f.m.start, [])
-      g.get(f.m.start)!.push(f)
+      // sports played in order are grouped two by two (one per court): "Match 1–2"
+      const k = f.m.seq ? `seq:${f.sport.id}:${Math.floor(((f.m.no ?? 1) - 1) / Math.max(1, f.sport.courts.length))}` : f.m.start
+      if (!g.has(k)) g.set(k, [])
+      g.get(k)!.push(f)
     }
     return [...g.entries()]
   }, [flat])
@@ -182,8 +184,21 @@ export function OrderOfPlay({ filter }: { filter: string }) {
             <div key={time} ref={gi === firstActive ? nowRef : undefined} className="grid gap-3 sm:grid-cols-[6.5rem_1fr] sm:gap-6">
               <motion.div initial={{ opacity: 0, x: -14 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative flex items-baseline gap-2 sm:block sm:text-right">
                 <span className={`hidden sm:absolute sm:-right-[1.85rem] sm:top-3 sm:block h-3 w-3 rounded-full ring-4 ring-ground ${anyLive ? 'bg-live shadow-[0_0_14px_#ff4d5e]' : allDone ? 'bg-white/30' : 'bg-brand'}`} />
-                <div className={`font-display text-4xl leading-none tabular-nums sm:text-[2.6rem] ${allDone ? 'text-white/40' : ''}`}>{fmt12(time).split(' ')[0]}</div>
-                <div className="font-head text-xs font-extrabold uppercase tracking-widest text-soft">{fmt12(time).split(' ')[1]}</div>
+                {time.startsWith('seq:') ? (() => {
+                  const nos = list.map(({ m }) => m.no ?? 0)
+                  const lo = Math.min(...nos), hi = Math.max(...nos)
+                  return (
+                    <>
+                      <div className={`font-display text-4xl leading-none tabular-nums sm:text-[2.6rem] ${allDone ? 'text-white/40' : ''}`}>{lo === hi ? lo : `${lo}–${hi}`}</div>
+                      <div className="font-head text-xs font-extrabold uppercase tracking-widest text-soft">{lo === hi ? 'Match' : 'Matches'}</div>
+                    </>
+                  )
+                })() : (
+                  <>
+                    <div className={`font-display text-4xl leading-none tabular-nums sm:text-[2.6rem] ${allDone ? 'text-white/40' : ''}`}>{fmt12(time).split(' ')[0]}</div>
+                    <div className="font-head text-xs font-extrabold uppercase tracking-widest text-soft">{fmt12(time).split(' ')[1]}</div>
+                  </>
+                )}
               </motion.div>
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {list.map(({ sport, m }) => <MatchCard key={m.id} sport={sport} m={m} />)}
@@ -265,7 +280,8 @@ export function PlayerSchedule({ name, onOpen }: { name: string; onOpen?: () => 
   const sports = [...new Set(list.map((x) => x.sport.name))]
   const hint = (() => {
     if (!upcoming) return list.length ? 'All your matches are done. Well played!' : 'No matches yet.'
-    if (matchStatus(upcoming.m, clock) === 'live') return `You are on now: ${upcoming.m.court}`
+    if (matchStatus(upcoming.m, clock) === 'live') return `You are on now: ${courtLabel(upcoming.m)}`
+    if (upcoming.m.seq) return `Your next match: ${upcoming.sport.name} Match ${upcoming.m.no} · matches are played in order, watch the TV for your turn`
     const t = eventInstant(state.event.date, upcoming.m.start, state.event.timezone) - clock.now
     return `Next match in ${humanDuration(t)} · ${upcoming.sport.name} · ${upcoming.m.court}`
   })()
@@ -285,11 +301,11 @@ export function PlayerSchedule({ name, onOpen }: { name: string; onOpen?: () => 
       <ul className="mt-4 space-y-2">
         {list.map(({ sport, m, possible, teamName }) => (
           <li key={m.id + teamName} className={`flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10 ${matchStatus(m, clock) === 'done' ? 'opacity-50' : ''}`}>
-            <span className="w-20 font-display text-xl tabular-nums">{fmt12(m.start)}</span>
+            <span className="w-20 font-display text-xl tabular-nums">{whenLabel(m)}</span>
             <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: `${sportColor(sport.id)}33`, color: lighten(sportColor(sport.id)) }}><SportIcon id={sport.id} className="h-4 w-4" /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-head text-sm font-bold">{sport.name} · {roundLabel(m)}</span>
-              <span className="block truncate text-xs text-soft">{m.court} · {teamName}{possible ? ' · if you win' : ''}</span>
+              <span className="block truncate text-xs text-soft">{courtLabel(m)} · {teamName}{possible ? ' · if you win' : ''}</span>
             </span>
             <StatusBadge status={matchStatus(m, clock)} compact />
           </li>
@@ -355,7 +371,7 @@ export function TeamCard({ sport, teamId, index }: { sport: Sport; teamId: strin
           </div>
           {sport.teamType === 'squad' && <div className="mt-1.5 line-clamp-2 text-xs text-soft">{team.players.join(' · ')}</div>}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-soft">
-            {first && <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> First match {fmt12(first.start)} · {first.court}</span>}
+            {first && <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> First match {whenLabel(first)}{first.seq ? '' : ` · ${first.court}`}</span>}
             {hasBye(sport, team.id) && <span className="rounded-full bg-white/10 px-2 py-0.5 font-bold">Bye to {first?.round}</span>}
             {trio && <span className="rounded-full bg-brand/20 px-2 py-0.5 font-bold text-brand-soft">Rotating trio</span>}
           </div>
@@ -515,7 +531,7 @@ export function Champions() {
             ) : (
               <div className="relative mt-5 text-soft">
                 <div className="font-display text-3xl uppercase text-white/70">To be decided</div>
-                {f && <div className="mt-1 text-sm">Final at {fmt12(f.start)} · {f.court}</div>}
+                {f && <div className="mt-1 text-sm">{f.seq ? `Final is Match ${f.no}` : `Final at ${fmt12(f.start)} · ${f.court}`}</div>}
               </div>
             )}
           </motion.div>
@@ -566,7 +582,7 @@ export function SportPoster({ sport }: { sport: Sport }) {
           ))}
         </div>
         <div className="mt-8 grid gap-6 sm:grid-cols-3">
-          {(sport.open ? [['When', 'Any time during the event'], ['Format', 'Open play, no knockout'], ['Venue', sport.venue]] : [['First serve', sorted[0] ? fmt12(sorted[0].start) : '—'], ['The final', f ? `${fmt12(f.start)} · ${f.court}` : '—'], ['Venue', sport.venue]]).map(([k, v]) => (
+          {(sport.open ? [['When', 'Any time during the event'], ['Format', 'Open play, no knockout'], ['Venue', sport.venue]] : (sport.sequential ? [['Play', 'In order: Match 1, 2, 3 …'], ['The final', f ? `Match ${f.no}` : '—'], ['Venue', sport.venue]] : [['First serve', sorted[0] ? fmt12(sorted[0].start) : '—'], ['The final', f ? `${fmt12(f.start)} · ${f.court}` : '—'], ['Venue', sport.venue]])).map(([k, v]) => (
             <div key={k} className="border-t-2 border-brand pt-3">
               <div className="text-sm text-soft">{k}</div>
               <div className="font-head text-2xl font-extrabold">{v}</div>

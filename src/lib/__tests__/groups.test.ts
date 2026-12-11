@@ -31,7 +31,7 @@ describe('25-team group fixture', () => {
     const m28 = () => x.matches.find((m) => m.id === 'BD M28')!
     expect(sideLabel(x, m28().sideA).label).toBe('Winner Group A')
     expect(possibleTeams(x, m28().sideA).sort()).toEqual(['BD-01', 'BD-02', 'BD-03'])
-    x = applyResult(x, 'BD M3', 'A', '21-15') // 1 beats 2
+    x = applyResult(x, 'BD M1', 'A', '21-15') // 1 beats 2
     x = applyResult(x, 'BD M12', 'B', '18-21') // 3 beats 2
     expect(resolveTeam(x, m28().sideA)).toBeNull()
     x = applyResult(x, 'BD M21', 'A', '21-10') // 1 beats 3
@@ -44,21 +44,40 @@ describe('25-team group fixture', () => {
   })
   it('changing a group result clears dependent knockout results', () => {
     let x = s
-    x = applyResult(x, 'BD M3', 'A', '21-15')
+    x = applyResult(x, 'BD M1', 'A', '21-15')
     x = applyResult(x, 'BD M12', 'B', '18-21')
     x = applyResult(x, 'BD M21', 'A', '21-10')
-    expect(childrenOf(x, 'BD M3').map((m) => m.id).sort()).toEqual(['BD M28', 'BD M32'])
+    expect(childrenOf(x, 'BD M1').map((m) => m.id).sort()).toEqual(['BD M28', 'BD M32'])
     x = applyResult(x, 'BD M28', 'A', '21-12')
-    expect(downstreamDecided(x, 'BD M3').map((m) => m.id)).toContain('BD M28')
-    x = applyResult(x, 'BD M3', 'B', '15-21')
+    expect(downstreamDecided(x, 'BD M1').map((m) => m.id)).toContain('BD M28')
+    x = applyResult(x, 'BD M1', 'B', '15-21')
     expect(x.matches.find((m) => m.id === 'BD M28')!.winner).toBeNull()
   })
   it('three-way tie falls back to points difference', () => {
     let x = s
-    x = applyResult(x, 'BD M3', 'A', '21-19') // 1 beats 2 (+2)
+    x = applyResult(x, 'BD M1', 'A', '21-19') // 1 beats 2 (+2)
     x = applyResult(x, 'BD M12', 'A', '21-5') // 2 beats 3 (+16)
     x = applyResult(x, 'BD M21', 'B', '10-21') // 3 beats 1 (+11)
     // 1: +2 -11 = -9 · 2: -2 +16 = +14 · 3: -16 +11 = -5
     expect(groupStandings(x, 'A').rows.map((r) => r.teamId)).toEqual(['BD-02', 'BD-03', 'BD-01'])
+  })
+})
+
+import { maskTba } from '../tba'
+describe('played in order (no times)', () => {
+  const s0 = { ...sport(), sequential: true }
+  const state = (s: Sport) => ({ event: {} as never, players: {}, sports: [s] })
+  const onCourt = (s: Sport) => maskTba(state(s)).sports[0].matches.filter((m) => m.onCourt).map((m) => m.no).sort((a, b) => a! - b!)
+  it('first two unplayed matches are on court (one per court)', () => {
+    expect(onCourt(s0)).toEqual([1, 2])
+  })
+  it('the queue moves up when a result is saved', () => {
+    expect(onCourt(applyResult(s0, 'BD M1', 'A', '21-10'))).toEqual([2, 3])
+  })
+  it('never puts the same player on two courts', () => {
+    // after M1 (1v2) and M2 (24v25), next in line are M3 (22v23) and M4 (4v5)
+    let x = applyResult(s0, 'BD M1', 'A', '21-10')
+    x = applyResult(x, 'BD M2', 'A', '21-10')
+    expect(onCourt(x)).toEqual([3, 4])
   })
 })

@@ -1,7 +1,7 @@
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, pointerWithin, useDraggable, type CollisionDetection, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { AlertTriangle, GripVertical, Megaphone, Users, Lock, LockOpen, Plus, Search, Shuffle, Trash2, UserPlus, X } from 'lucide-react'
+import { AlertTriangle, GripVertical, ListOrdered, Megaphone, Users, Lock, LockOpen, Plus, Search, Shuffle, Trash2, UserPlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Sport, Team } from '../lib/types'
@@ -157,6 +157,9 @@ export function TeamsTab() {
             <div className="font-head text-sm font-extrabold">{sport.teams.length} {sport.teamType === 'doubles' ? 'doubles teams' : 'squads'}</div>
             <span className="text-xs text-soft">{sport.teamType === 'doubles' ? '2 players, 3 allowed as a rotating trio' : 'any size'}</span>
             <div className="ml-auto flex flex-wrap gap-2">
+              <Btn kind={sport.sequential ? 'primary' : 'ghost'} onClick={() => { update((s) => updateSport(s, sportId, { sequential: !sport.sequential })); toast(sport.sequential ? `${sport.name} shows clock times again after you publish` : `${sport.name} will be played in order (Match 1, 2, 3 …) without times after you publish`) }} title="Hide clock times: matches are played one after another in fixture order">
+                <ListOrdered className="h-4 w-4" /> {sport.sequential ? 'Played in order (on)' : 'Play in order, no times'}
+              </Btn>
               <Btn kind={sport.open ? 'primary' : 'ghost'} onClick={() => { update((s) => updateSport(s, sportId, { open: !sport.open })); toast(sport.open ? `${sport.name} goes back to teams and knockout after you publish` : `${sport.name} will show "Open for all" after you publish`) }} title="No teams or knockout: the public site says anyone can come and play">
                 <Users className="h-4 w-4" /> {sport.open ? 'Open for all (on)' : 'Make open for all'}
               </Btn>

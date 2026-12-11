@@ -1,8 +1,14 @@
 import type { Match, SideRef, Sport, Team } from './types'
 import { roundIndex } from './types'
+import { fmt12 } from './time'
 
 export const matchById = (sport: Sport) => new Map(sport.matches.map((m) => [m.id, m]))
 export const teamById = (sport: Sport) => new Map(sport.teams.map((t) => [t.id, t]))
+
+/** When a match is: "Match 7" for sports played in order, otherwise the clock time. */
+export const whenLabel = (m: Match, sport?: Sport) => (m.seq || sport?.sequential ? `Match ${m.no ?? ''}`.trim() : fmt12(m.start))
+/** Where: the court, or "next free court" for sports played in order. */
+export const courtLabel = (m: Match, sport?: Sport) => (m.seq || sport?.sequential ? (m.onCourt ? 'On court now' : 'Next free court') : m.court)
 
 /** "Group A" for group-stage matches, otherwise the round name. */
 export const roundLabel = (m: Match) => (m.group ? `Group ${m.group}` : m.round)

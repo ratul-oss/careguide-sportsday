@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
 import type { AppState } from '../lib/types'
-import { childrenOf, finalOf, groupStandings, matchById, roundLabel, sideLabel } from '../lib/bracket'
+import { childrenOf, finalOf, groupStandings, matchById, roundLabel, sideLabel, whenLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { Avatar, SportChip, SportIcon } from './brand'
 
@@ -150,7 +150,7 @@ export function ShoutoutOverlay({ shout, pending, sound, onDone }: { shout: Shou
         <div className="relative z-10 flex h-full flex-col items-center justify-center px-[4vw] text-center">
           <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="flex items-center gap-3">
             <SportChip id={sport!.id} name={sport!.name} />
-            <span className="font-head text-[1.3vw] font-bold uppercase tracking-[0.25em] text-soft">{roundLabel(m!)} · {m!.court}</span>
+            <span className="font-head text-[1.3vw] font-bold uppercase tracking-[0.25em] text-soft">{roundLabel(m!)}{m!.seq ? ` · Match ${m!.no}` : ` · ${m!.court}`}</span>
           </motion.div>
 
           <motion.div
@@ -214,8 +214,8 @@ export function ShoutoutOverlay({ shout, pending, sound, onDone }: { shout: Shou
                 <span className="text-soft">vs</span>
                 <span className="font-bold">{nextOpp ? teamTitle(nextOpp) : ''}</span>
                 <span className="text-soft">·</span>
-                <span className="whitespace-nowrap font-display">{fmt12(next.start)}</span>
-                <span className="text-soft">· {next.court}</span>
+                <span className="whitespace-nowrap font-display">{whenLabel(next)}</span>
+                {!next.seq && <span className="text-soft">· {next.court}</span>}
               </div>
             ) : null}
           </motion.div>

@@ -4,7 +4,7 @@ import { CheckCircle2, Clock3, Eye, MapPin, ShieldCheck, Trophy, WifiOff } from 
 import { useEffect, useState } from 'react'
 import type { Match, Sport } from '../lib/types'
 import { sportColor } from '../lib/types'
-import { matchById, sideLabel, shortId, teamById, roundLabel } from '../lib/bracket'
+import { matchById, sideLabel, shortId, teamById, roundLabel, courtLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { matchStatus, useLive, type Status } from '../lib/live'
 import { AvatarStack, SportChip } from './brand'
@@ -88,8 +88,8 @@ export function MatchCard({ sport, m, showPlayers = true, highlight }: { sport: 
         <SideRow sport={sport} m={m} side="B" win={m.winner ? m.winner === 'B' : null} showPlayers={showPlayers} />
       </div>
       <footer className="mt-2 flex items-center gap-3 pl-2 text-xs text-soft">
-        <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{m.court}</span>
-        <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{fmt12(m.start)}–{fmt12(m.end)}</span>
+        <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{courtLabel(m)}</span>
+        <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{m.seq ? `Match ${m.no} in order` : `${fmt12(m.start)}–${fmt12(m.end)}`}</span>
       </footer>
     </motion.article>
   )

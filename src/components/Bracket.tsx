@@ -118,10 +118,10 @@ export function Bracket({ sport, focusTeam, fit }: { sport: Sport; focusTeam?: s
                   style={{ left: n.x, top: n.y + HEAD, width: W, height: H }}
                 >
                   <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-soft">
-                    <span className="truncate">{shortId(n.m.id)} · {n.m.court}</span>
+                    <span className="truncate">{shortId(n.m.id)}{n.m.seq ? '' : ` · ${n.m.court}`}</span>
                     <span className="flex items-center gap-1.5">
                       {status === 'live' && <span className="live-dot" />}
-                      {fmt12(n.m.start)}
+                      {n.m.seq ? (n.m.onCourt ? 'On court' : '') : fmt12(n.m.start)}
                     </span>
                   </div>
                   {(['A', 'B'] as const).map((s) => {

@@ -4,7 +4,7 @@ import { Maximize, Megaphone, Pause, Play, Trophy, Volume2, VolumeX, X } from 'l
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allMatches, matchStatus, useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
-import { champion, sideLabel, roundLabel } from '../lib/bracket'
+import { champion, sideLabel, roundLabel, courtLabel, whenLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { Avatar, AvatarStack, LogoTile, SportChip, SportIcon, Stars, Stripes } from '../components/brand'
 import { LiveIndicator, StatusBadge, ViewersPill } from '../components/match'
@@ -49,9 +49,9 @@ function BigMatch({ sportId, matchId }: { sportId: string; matchId: string }) {
       <span className="absolute inset-y-0 left-0 w-2" style={{ background: color }} />
       <div className="mb-4 flex items-center gap-3">
         <SportChip id={sport.id} name={sport.name} />
-        <span className="truncate font-head text-[1vw] font-bold uppercase tracking-wider text-soft">{roundLabel(m)} · {m.court}</span>
+        <span className="truncate font-head text-[1vw] font-bold uppercase tracking-wider text-soft">{roundLabel(m)} · {courtLabel(m)}</span>
         <span className="ml-auto flex items-center gap-3">
-          <span className="whitespace-nowrap font-display text-[1.6vw]">{fmt12(m.start)}</span>
+          <span className="whitespace-nowrap font-display text-[1.6vw]">{whenLabel(m)}</span>
           <StatusBadge status={matchStatus(m, clock)} compact />
         </span>
       </div>

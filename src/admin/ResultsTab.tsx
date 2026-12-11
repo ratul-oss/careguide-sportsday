@@ -52,7 +52,7 @@ function ResultRow({ sport, m }: { sport: Sport; m: Match }) {
   return (
     <div className={`glass rounded-2xl p-3 ${matchStatus(m, clock) === 'live' ? 'ring-1 ring-live/60' : ''}`}>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-soft">
-        <span className="font-head font-bold text-white">{shortId(m.id)}</span> · {roundLabel(m)} · {m.court} · {fmt12(m.start)}
+        <span className="font-head font-bold text-white">{shortId(m.id)}</span> · {roundLabel(m)}{sport.sequential ? '' : ` · ${m.court} · ${fmt12(m.start)}`}
         <span className="ml-auto"><StatusBadge status={matchStatus(m, clock)} compact /></span>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -74,7 +74,7 @@ export function ResultsTab() {
   const { live, sportId } = useAdmin()
   // results always work on the LIVE bracket
   const sport = live.sports.find((s) => s.id === sportId)!
-  const ms = [...sport.matches].sort((a, b) => a.start.localeCompare(b.start))
+  const ms = [...sport.matches].sort((a, b) => (sport.sequential ? (a.no ?? 0) - (b.no ?? 0) : 0) || a.start.localeCompare(b.start))
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-sm text-emerald-100 ring-1 ring-emerald-400/30">

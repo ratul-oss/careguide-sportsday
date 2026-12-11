@@ -37,6 +37,9 @@ export interface Match {
   pinned?: boolean
   group?: string // group-stage matches: the group letter ("A")
   no?: number // fixture number (M1, M2, ...) used to keep the published play order
+  /** public view only (not stored): the sport plays in order, and this match is on court now */
+  seq?: boolean
+  onCourt?: boolean
 }
 
 export interface Sport {
@@ -52,6 +55,7 @@ export interface Sport {
   order?: number
   tba?: boolean // teams not decided yet: the public site shows "To be announced"
   open?: boolean // "open for all": no teams or knockout, anyone can turn up and play
+  sequential?: boolean // no clock times: matches are played one after another in fixture order (Match 1, 2, ...)
 }
 
 export interface Player {

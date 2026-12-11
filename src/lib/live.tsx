@@ -76,6 +76,7 @@ export type Status = 'upcoming' | 'live' | 'done'
 
 export function matchStatus(m: Match, clock: Clock): Status {
   if (m.winner) return 'done'
+  if (m.seq) return clock.phase === 'live' && m.onCourt ? 'live' : clock.phase === 'after' ? 'done' : 'upcoming'
   if (!clock.isEventDay) return clock.phase === 'after' ? 'done' : 'upcoming'
   const t = clock.minuteOfDay
   if (t >= toMin(m.start) && t < toMin(m.end)) return 'live'

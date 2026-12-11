@@ -5,7 +5,7 @@ import { ArrowLeft, Clock3, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
-import { hasBye, matchById, possibleTeams, teamPath, groupStandings } from '../lib/bracket'
+import { hasBye, matchById, possibleTeams, teamPath, groupStandings, courtLabel, whenLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { PageShell } from '../components/layout'
 import { Avatar, SectionTitle, SportChip } from '../components/brand'
@@ -138,8 +138,8 @@ export function TeamPage() {
               <SportChip id={sport.id} name={sport.name} />
               <h1 className="mt-2 font-display text-5xl uppercase leading-none sm:text-6xl">{team.name}</h1>
               <div className="mt-3 flex flex-wrap gap-2 text-sm text-soft">
-                {first && <span className="inline-flex items-center gap-1"><Clock3 className="h-4 w-4" /> First match {fmt12(first.start)}</span>}
-                {first && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {first.court}</span>}
+                {first && <span className="inline-flex items-center gap-1"><Clock3 className="h-4 w-4" /> First match {whenLabel(first)}</span>}
+                {first && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {courtLabel(first)}</span>}
                 {hasBye(sport, team.id) && <span className="rounded-full bg-white/10 px-2 font-bold">Bye to {first?.round}</span>}
                 {eliminated && <span className="rounded-full bg-white/10 px-2 font-bold">Out in {eliminated.round}</span>}
               </div>
