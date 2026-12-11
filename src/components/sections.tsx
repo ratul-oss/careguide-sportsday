@@ -558,7 +558,7 @@ export function SportPoster({ sport }: { sport: Sport }) {
         <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="font-display text-[16vw] uppercase leading-[0.85] sm:text-[8.5rem]">{sport.name}</motion.h1>
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-display text-[11vw] uppercase leading-[0.9] text-brand sm:text-7xl">{sport.open ? 'Open for all' : sport.tba ? 'To be announced' : 'Line-up'}</motion.div>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[[sport.open ? 'All' : sport.tba ? 'TBA' : players, sport.open ? 'welcome' : 'players'], [sport.open ? '—' : sport.tba ? 'TBA' : sport.teams.length, sport.teamType === 'doubles' ? 'doubles teams' : 'squads'], [sport.open ? 'Free' : sport.matches.length, sport.open ? 'to join' : 'knockout matches'], [sport.courts.length, sport.courts.length === 1 ? 'venue' : sport.id === 'BD' ? 'courts' : 'tables']].map(([n, l], i) => (
+          {[[sport.open ? 'All' : sport.tba ? 'TBA' : players, sport.open ? 'welcome' : 'players'], [sport.open ? '—' : sport.tba ? 'TBA' : sport.teams.length, sport.teamType === 'doubles' ? 'doubles teams' : 'squads'], [sport.open ? 'Free' : sport.matches.length, sport.open ? 'to join' : sport.matches.some((m) => m.group) ? 'matches' : 'knockout matches'], [sport.courts.length, sport.courts.length === 1 ? 'venue' : sport.id === 'BD' ? 'courts' : 'tables']].map(([n, l], i) => (
             <motion.div key={String(l)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06 }} className="glass rounded-2xl p-4">
               <div className="font-display text-5xl">{n}</div>
               <div className="text-soft">{l}</div>
@@ -574,7 +574,7 @@ export function SportPoster({ sport }: { sport: Sport }) {
           ))}
         </div>
         <div className="mt-8 flex flex-wrap justify-between gap-2 font-head font-bold">
-          <span>{sport.open ? 'Open play · come and go as you like' : `${sport.format} · lose once and you're out`}</span>
+          <span>{sport.open ? 'Open play · come and go as you like' : sport.matches.some((m) => m.group) ? `${sport.format} · group stage, top two go through, then knockout` : `${sport.format} · lose once and you're out`}</span>
           <span className="text-brand">{sport.open ? 'Everyone is welcome' : 'Report 5 min before your match'}</span>
         </div>
       </div>
@@ -597,17 +597,29 @@ export function Rules() {
             <SportIcon id={s.id} className="h-6 w-6" />
           </div>
           <div className="mt-3 font-display text-2xl uppercase">{s.name}</div>
-          <div className="mt-1 text-sm text-white/90">{s.format}</div>
-          <ul className="mt-3 space-y-1 text-sm text-soft">
-            <li>{s.matchMinutes} min per match slot</li>
-            <li>{s.venue} · {s.courts.join(', ')}</li>
-            <li>{s.teams.length} {s.teamType === 'doubles' ? 'doubles teams' : 'squads'} · knockout</li>
-          </ul>
+          {s.open ? (
+            <>
+              <div className="mt-1 text-sm font-bold text-brand">Open for all</div>
+              <ul className="mt-3 space-y-1 text-sm text-soft">
+                <li>No sign-up, no fixed teams</li>
+                <li>{s.venue} · any time during the event</li>
+              </ul>
+            </>
+          ) : (
+            <>
+              <div className="mt-1 text-sm text-white/90">{s.format}</div>
+              <ul className="mt-3 space-y-1 text-sm text-soft">
+                <li>{s.matchMinutes} min per match slot</li>
+                <li>{s.venue} · {s.courts.join(', ')}</li>
+                <li>{s.tba ? 'Teams to be announced' : `${s.teams.length} ${s.teamType === 'doubles' ? 'doubles teams' : 'squads'}`} · {s.matches.some((m) => m.group) ? 'groups + knockout' : 'knockout'}</li>
+              </ul>
+            </>
+          )}
         </motion.div>
       ))}
       <div className="glass rounded-2xl p-5 sm:col-span-2 lg:col-span-5">
         <div className="grid gap-4 text-sm text-soft sm:grid-cols-3">
-          <p><span className="font-head font-bold text-white">Knockout.</span> Lose once and you are out. Teams in a later round without an earlier match have a bye.</p>
+          <p><span className="font-head font-bold text-white">Groups, then knockout.</span> Badminton starts with groups: everyone plays everyone in their group and the top two go through. From the Round of 16 on (and in Futsal) it is knockout: lose once and you are out.</p>
           <p><span className="font-head font-bold text-white">Be on time.</span> Report to your court 5 minutes before your match. Times are first serve, Dhaka time.</p>
           <p><span className="font-head font-bold text-white">Clash-free.</span> Nobody is booked in two matches at once; there are at least {state.event.minGapMinutes} minutes between your games.</p>
         </div>

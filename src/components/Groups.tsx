@@ -30,14 +30,14 @@ export function GroupTables({ sport, compact = false, tv = false }: { sport: Spo
                 {st.complete ? <span className="inline-flex items-center gap-1 text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" /> Final table</span> : `${st.played}/${st.total} played`}
               </span>
             </div>
-            <table className={`w-full ${tv ? 'text-[0.85vw]' : 'text-sm'}`}>
+            <table className={`w-full table-fixed ${tv ? 'text-[0.85vw]' : 'text-sm'}`}>
               <thead>
                 <tr className="text-left text-[10px] uppercase tracking-wider text-soft">
-                  <th className="w-5 pb-1 font-semibold">#</th>
+                  <th className="w-7 pb-1 font-semibold">#</th>
                   <th className="pb-1 font-semibold">Team</th>
-                  <th className="w-6 pb-1 text-center font-semibold">P</th>
-                  <th className="w-6 pb-1 text-center font-semibold">W</th>
-                  <th className="w-8 pb-1 text-right font-semibold">+/-</th>
+                  <th className="w-7 pb-1 text-center font-semibold">P</th>
+                  <th className="w-7 pb-1 text-center font-semibold">W</th>
+                  <th className="w-10 pb-1 text-right font-semibold">+/-</th>
                 </tr>
               </thead>
               <tbody>
@@ -51,7 +51,7 @@ export function GroupTables({ sport, compact = false, tv = false }: { sport: Spo
                         <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-extrabold ${through ? 'bg-brand text-white' : 'bg-white/10 text-soft'}`}>{i + 1}</span>
                       </td>
                       <td className="py-1.5">
-                        <Link to={`/team/${sport.id}/${r.teamId}`} className="flex min-w-0 items-center gap-2 hover:text-brand">
+                        <Link to={`/team/${sport.id}/${r.teamId}`} className="flex min-w-0 items-center gap-2 overflow-hidden hover:text-brand">
                           {team && !compact && <AvatarStack names={team.players.slice(0, 2)} players={state.players} size={tv ? 22 : 24} color={color} />}
                           <span className="min-w-0">
                             <span className="block truncate font-head font-extrabold leading-tight">{team?.name ?? r.teamId}</span>
