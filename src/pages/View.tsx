@@ -10,7 +10,7 @@ import { PageShell } from '../components/layout'
 import { Avatar, SectionTitle, SportChip } from '../components/brand'
 import { Bracket } from '../components/Bracket'
 import { MatchCard } from '../components/match'
-import { Brackets, Champions, FindMyMatches, Hero, OrderOfPlay, PlayerSchedule, Rules, SportPoster, SportTabs, TeamCard, TeamsGrid, firstMatchOf } from '../components/sections'
+import { Brackets, Champions, FindMyMatches, Hero, OrderOfPlay, PlayerSchedule, Rules, SportPoster, SportTabs, TbaCard, TeamCard, TeamsGrid, firstMatchOf } from '../components/sections'
 
 export function Home() {
   const { state } = useLive()
@@ -80,9 +80,11 @@ export function SportPage() {
         </section>
         <section className="mt-16">
           <SectionTitle kicker={sport.name} title="Teams" />
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {sport.teams.map((t, i) => <TeamCard key={t.id} sport={sport} teamId={t.id} index={i} />)}
-          </div>
+          {sport.tba ? <TbaCard sport={sport} /> : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {sport.teams.map((t, i) => <TeamCard key={t.id} sport={sport} teamId={t.id} index={i} />)}
+            </div>
+          )}
         </section>
       </div>
     </PageShell>

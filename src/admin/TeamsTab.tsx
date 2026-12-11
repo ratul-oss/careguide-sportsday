@@ -1,13 +1,13 @@
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, pointerWithin, useDraggable, type CollisionDetection, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { AlertTriangle, GripVertical, Lock, LockOpen, Plus, Search, Shuffle, Trash2, UserPlus, X } from 'lucide-react'
+import { AlertTriangle, GripVertical, Megaphone, Lock, LockOpen, Plus, Search, Shuffle, Trash2, UserPlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import type { Sport, Team } from '../lib/types'
 import { sportColor } from '../lib/types'
 import { addPlayer, addTeam, deleteTeam, movePlayer, poolOf, reorderTeams, setPlayerSports, shuffleUnlocked, updateTeam } from '../lib/edits'
-import { drawHealth } from '../lib/edits'
+import { drawHealth, updateSport } from '../lib/edits'
 import { Avatar } from '../components/brand'
 import { useAdmin } from './Admin'
 import { Btn, inputCls, useAdminUi } from './ui'
@@ -157,6 +157,9 @@ export function TeamsTab() {
             <div className="font-head text-sm font-extrabold">{sport.teams.length} {sport.teamType === 'doubles' ? 'doubles teams' : 'squads'}</div>
             <span className="text-xs text-soft">{sport.teamType === 'doubles' ? '2 players, 3 allowed as a rotating trio' : 'any size'}</span>
             <div className="ml-auto flex flex-wrap gap-2">
+              <Btn kind={sport.tba ? 'primary' : 'ghost'} onClick={() => { update((s) => updateSport(s, sportId, { tba: !sport.tba })); toast(sport.tba ? `${sport.name} teams will be shown after you publish` : `${sport.name} will show "To be announced" after you publish`) }} title="Hide this sport's team names and players on the public site until they are decided">
+                <Megaphone className="h-4 w-4" /> {sport.tba ? 'Teams: To be announced (on)' : 'Mark teams To be announced'}
+              </Btn>
               <Btn onClick={() => update((s) => addTeam(s, sportId))}><Plus className="h-4 w-4" /> Add team</Btn>
               <Btn onClick={async () => { if (await confirm('Shuffle unlocked players?', 'Players in unlocked teams and the pool are paired again at random. Locked teams stay exactly as they are.', 'Shuffle')) { update((s) => shuffleUnlocked(s, sportId)); toast('Shuffled') } }}>
                 <Shuffle className="h-4 w-4" /> Shuffle unlocked players

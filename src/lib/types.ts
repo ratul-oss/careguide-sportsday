@@ -44,6 +44,7 @@ export interface Sport {
   teams: Team[]
   matches: Match[]
   order?: number
+  tba?: boolean // teams not decided yet: the public site shows "To be announced"
 }
 
 export interface Player {

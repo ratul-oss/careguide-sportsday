@@ -363,6 +363,23 @@ export function TeamCard({ sport, teamId, index }: { sport: Sport; teamId: strin
   )
 }
 
+/** Shown instead of the team list while a sport's teams are not decided yet. */
+export function TbaCard({ sport }: { sport: Sport }) {
+  const color = sportColor(sport.id)
+  return (
+    <div className="glass relative overflow-hidden rounded-3xl p-8 text-center sm:p-10">
+      <div className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(circle at 50% 0%, ${color}40, transparent 60%)` }} />
+      <div className="relative">
+        <motion.div animate={{ y: [0, -8, 0], rotate: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }} className="mx-auto inline-block" style={{ color }}>
+          <SportIcon id={sport.id} className="h-16 w-16 drop-shadow-[0_0_24px_currentColor]" />
+        </motion.div>
+        <div className="mt-4 font-display text-4xl uppercase sm:text-5xl">To be <span className="text-brand">announced</span></div>
+        <p className="mx-auto mt-3 max-w-md text-soft">{sport.name} teams are being finalised. Line-ups will appear here as soon as they are confirmed. The match times below stay the same.</p>
+      </div>
+    </div>
+  )
+}
+
 export function TeamsGrid({ filter }: { filter: string }) {
   const { state } = useLive()
   const sports = state.sports.filter((s) => filter === 'ALL' || s.id === filter)
@@ -372,11 +389,13 @@ export function TeamsGrid({ filter }: { filter: string }) {
         <div key={s.id}>
           <div className="mb-4 flex items-center gap-3">
             <SportChip id={s.id} name={s.name} />
-            <span className="text-sm text-soft">{s.teams.length} {s.teamType === 'doubles' ? 'doubles teams' : 'squads'} · first name is captain</span>
+            <span className="text-sm text-soft">{s.tba ? 'Teams to be announced' : `${s.teams.length} ${s.teamType === 'doubles' ? 'doubles teams' : 'squads'} · first name is captain`}</span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {s.teams.map((t, i) => <TeamCard key={t.id} sport={s} teamId={t.id} index={i} />)}
-          </div>
+          {s.tba ? <TbaCard sport={s} /> : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {s.teams.map((t, i) => <TeamCard key={t.id} sport={s} teamId={t.id} index={i} />)}
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -507,9 +526,9 @@ export function SportPoster({ sport }: { sport: Sport }) {
         </div>
         <p className="mt-8 font-head text-sm font-extrabold uppercase tracking-[0.4em] text-brand">Official</p>
         <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="font-display text-[16vw] uppercase leading-[0.85] sm:text-[8.5rem]">{sport.name}</motion.h1>
-        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-display text-[11vw] uppercase leading-[0.9] text-brand sm:text-7xl">Line-up</motion.div>
+        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-display text-[11vw] uppercase leading-[0.9] text-brand sm:text-7xl">{sport.tba ? 'To be announced' : 'Line-up'}</motion.div>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[[players, 'players'], [sport.teams.length, sport.teamType === 'doubles' ? 'doubles teams' : 'squads'], [sport.matches.length, 'knockout matches'], [sport.courts.length, sport.courts.length === 1 ? 'venue' : sport.id === 'BD' ? 'courts' : 'tables']].map(([n, l], i) => (
+          {[[sport.tba ? 'TBA' : players, 'players'], [sport.tba ? 'TBA' : sport.teams.length, sport.teamType === 'doubles' ? 'doubles teams' : 'squads'], [sport.matches.length, 'knockout matches'], [sport.courts.length, sport.courts.length === 1 ? 'venue' : sport.id === 'BD' ? 'courts' : 'tables']].map(([n, l], i) => (
             <motion.div key={String(l)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06 }} className="glass rounded-2xl p-4">
               <div className="font-display text-5xl">{n}</div>
               <div className="text-soft">{l}</div>

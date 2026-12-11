@@ -113,7 +113,7 @@ const TABS = [
 ] as const
 
 function Console({ user }: { user: AdminUser }) {
-  const { state: live, meta } = useLive()
+  const { rawState: live, meta } = useLive()
   const { toast, confirm } = useAdminUi()
   const [draftState, setDraftState] = useState<{ state: AppState; base: AppState } | null>(null)
   const [dirty, setDirtyState] = useState(false)

@@ -2,10 +2,14 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { AppState, Match, Sport } from './types'
 import type { LiveMeta } from './store'
 import { seedState } from './seed'
+import { maskTba } from './tba'
 import { computeClock, demoNow, toMin, type Clock } from './time'
 
 interface LiveCtx {
+  /** what the public sees (sports marked "to be announced" are masked) */
   state: AppState
+  /** the real data, for the admin console */
+  rawState: AppState
   meta: LiveMeta & { loaded: boolean; online: boolean }
   clock: Clock
 }
@@ -45,15 +49,17 @@ export function LiveProvider({ children, override }: { children: ReactNode; over
   }, [])
   const effectiveNow = demoStart.at ? demoStart.at + (now - demoStart.real) : now
   const shown = override ?? state
+  const masked = useMemo(() => maskTba(shown), [shown])
   const clock = computeClock(effectiveNow, shown.event)
-  return <Ctx.Provider value={{ state: shown, meta: { ...meta, online }, clock }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ state: masked, rawState: shown, meta: { ...meta, online }, clock }}>{children}</Ctx.Provider>
 }
 
 /** Use inside Admin preview to render the View with a draft state. */
 export function StaticProvider({ state, children }: { state: AppState; children: ReactNode }) {
   const parent = useContext(Ctx)
   const value = useMemo<LiveCtx>(() => ({
-    state,
+    state: maskTba(state),
+    rawState: state,
     meta: parent?.meta ?? { source: 'local', fromCache: false, updatedAt: Date.now(), unseeded: false, loaded: true, online: true },
     clock: parent?.clock ?? computeClock(Date.now(), state.event),
   }), [state, parent])
