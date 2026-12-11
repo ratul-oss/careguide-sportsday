@@ -59,7 +59,7 @@ export function ScheduleTab() {
   const recalc = () => {
     setRunning(true)
     setTimeout(() => {
-      const res = schedule(draft, 400)
+      const res = schedule(draft)
       const next = applySchedule(draft, res)
       setResult({ next, diff: diffSchedules(draft, next), finish: res.finish, unplaced: res.unplaced })
       setRunning(false)
@@ -109,7 +109,7 @@ export function ScheduleTab() {
           <div className="beam opacity-40" />
           <div className="relative">
             <div className="font-head text-sm font-extrabold">Scheduler</div>
-            <p className="mt-1 text-sm text-soft">Gives every match a court and time between {fmt12(draft.event.firstMatch)} and {fmt12(draft.event.closing)} so nobody plays two matches at once, with at least {draft.event.minGapMinutes} min between games. Pinned matches and finished matches stay where they are. Runs 400 tries across all sports and keeps the earliest finish.</p>
+            <p className="mt-1 text-sm text-soft">Gives every match a court and time between {fmt12(draft.event.firstMatch)} and {fmt12(draft.event.closing)} so nobody plays two matches at once, with at least {draft.event.minGapMinutes} min between games. Pinned matches and finished matches stay where they are. Runs 2,000 tries across all sports and keeps the earliest finish.</p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <Btn kind="primary" onClick={recalc} disabled={running}><Calculator className="h-4 w-4" /> {running ? 'Calculating…' : 'Recalculate times'}</Btn>
               <span className="text-sm text-soft">Current finish: <b className={currentFinish > closing ? 'text-live' : 'text-white'}>{fmt12(fromMin(currentFinish))}</b></span>

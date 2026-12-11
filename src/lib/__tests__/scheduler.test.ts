@@ -7,7 +7,7 @@ import { toMin } from '../time'
 
 describe('scheduler on seed-data.json', () => {
   const state = seedState()
-  const res = schedule(state, 400)
+  const res = schedule(state)
   const next = applySchedule(state, res)
 
   it('places every match', () => {

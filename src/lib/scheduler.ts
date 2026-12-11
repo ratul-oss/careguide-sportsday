@@ -122,7 +122,7 @@ export function scheduleOnce(state: AppState, seed = 0, jobs = buildJobs(state))
 }
 
 /** Run many randomised passes and keep the one that finishes earliest. */
-export function schedule(state: AppState, runs = 400): ScheduleResult {
+export function schedule(state: AppState, runs = 2000): ScheduleResult {
   const jobs = buildJobs(state)
   let best: ScheduleResult | null = null
   for (let s = 0; s < runs; s++) {

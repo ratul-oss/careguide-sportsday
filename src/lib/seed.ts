@@ -17,6 +17,13 @@ export function seedState(): AppState {
         players[p] ??= { name: p, sports: [] }
         if (!players[p].sports!.includes(s.id)) players[p].sports!.push(s.id)
       }
+  // players signed up for a sport but not yet in a team (they show in the admin pool)
+  const regs = ((raw as { registrations?: Record<string, string[]> }).registrations ?? {})
+  for (const [sid, names] of Object.entries(regs))
+    for (const p of names) {
+      players[p] ??= { name: p, sports: [] }
+      if (!players[p].sports!.includes(sid)) players[p].sports!.push(sid)
+    }
   for (const [name, photo] of Object.entries(photoMap as Record<string, string>)) if (players[name]) players[name].photo = photo
   return { event: raw.event as AppState['event'], sports, players }
 }
