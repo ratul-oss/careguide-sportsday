@@ -33,3 +33,16 @@ describe('3rd-place match', () => {
     expect(resolveTeam(x, third().sideA)).toBe('FS-1')
   })
 })
+
+import { maskTba } from '../tba'
+describe('played in order across sports', () => {
+  it('a player on a court in one sport is not put on court in another', () => {
+    const bd: Sport = { ...sport, id: 'BD', order: 0, sequential: true, courts: ['C1'], teams: [{ id: 'B1', name: 'B1', players: ['p1'] }, { id: 'B2', name: 'B2', players: ['x'] }],
+      matches: [{ ...sport.matches[0], id: 'BD M1', no: 1, sideA: { type: 'team', ref: 'B1' }, sideB: { type: 'team', ref: 'B2' } }] }
+    const fs: Sport = { ...sport, order: 4, sequential: true, matches: sport.matches.map((m, i) => ({ ...m, no: i + 1 })) }
+    const out = maskTba({ event: {} as never, players: {}, sports: [bd, fs] })
+    const on = (id: string) => out.sports.find((s) => s.id === id)!.matches.filter((m) => m.onCourt).map((m) => m.id)
+    expect(on('BD')).toEqual(['BD M1'])
+    expect(on('FS')).toEqual(['FS SF-2']) // SF-1 waits: p1 is on the badminton court
+  })
+})

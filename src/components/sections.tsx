@@ -636,9 +636,9 @@ export function Rules() {
       ))}
       <div className="glass rounded-2xl p-5 sm:col-span-2 lg:col-span-5">
         <div className="grid gap-4 text-sm text-soft sm:grid-cols-3">
-          <p><span className="font-head font-bold text-white">Groups, then knockout.</span> Badminton starts with groups: everyone plays everyone in their group and the top two go through. From the Round of 16 on it is knockout: lose once and you are out. Futsal: two semi-finals, then the winners play the final and the losers play for 3rd place, so every team plays twice.</p>
-          <p><span className="font-head font-bold text-white">Be on time.</span> Report to your court 5 minutes before your match. Times are first serve, Dhaka time.</p>
-          <p><span className="font-head font-bold text-white">In order.</span> Badminton has no clock times: matches are played one after another (Match 1, 2, 3 …) as courts free up. Keep an eye on the order of play.</p>
+          <p><span className="font-head font-bold text-white">Groups, then knockout.</span> Badminton starts with groups: everyone plays everyone in their group and the top two go through. From the Round of 16 on it is knockout: lose once and you are out. Futsal and Indoor Cricket: two semi-finals, then the winners play the final and the losers play for 3rd place, so every team plays twice.</p>
+          <p><span className="font-head font-bold text-white">Be on time.</span> Stay close to your court and check the order of play: when your match is next, be ready to step on.</p>
+          <p><span className="font-head font-bold text-white">In order, no clock times.</span> Matches are played one after another (Match 1, 2, 3 …) as courts free up. If you are on court in one sport, your match in another waits for you.</p>
         </div>
       </div>
     </div>
