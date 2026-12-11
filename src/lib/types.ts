@@ -1,0 +1,74 @@
+export type SideRef = { type: 'team' | 'winnerOf'; ref: string } | null
+
+export interface EventInfo {
+  name: string
+  date: string // YYYY-MM-DD
+  timezone: string
+  venue: string
+  dayStart: string
+  firstMatch: string
+  dayEnd: string
+  closing: string
+  minGapMinutes: number
+}
+
+export interface Team {
+  id: string
+  name: string
+  players: string[] // player names (the player key)
+  locked?: boolean
+  order?: number
+}
+
+export interface Match {
+  id: string
+  round: string
+  sideA: SideRef
+  sideB: SideRef
+  court: string
+  start: string // HH:MM
+  end: string
+  winner: 'A' | 'B' | null
+  score: string | null
+  pinned?: boolean
+}
+
+export interface Sport {
+  id: string
+  name: string
+  venue: string
+  format: string
+  teamType: 'doubles' | 'squad'
+  matchMinutes: number
+  courts: string[]
+  teams: Team[]
+  matches: Match[]
+  order?: number
+}
+
+export interface Player {
+  name: string // unique key
+  photo?: string // relative path (players/x.jpg) or data: URL uploaded by an admin
+  sports?: string[] // sport ids the player signed up for (their pool)
+}
+
+export interface AppState {
+  event: EventInfo
+  sports: Sport[]
+  players: Record<string, Player>
+}
+
+export const ROUND_ORDER = ['Round 1', 'Round of 16', 'Quarter-final', 'Semi-final', 'Final']
+export const roundIndex = (r: string) => {
+  const i = ROUND_ORDER.indexOf(r)
+  return i < 0 ? 0 : i
+}
+
+export const SPORT_COLORS: Record<string, string> = {
+  BD: '#2F9E6E',
+  TT: '#D9475F',
+  BL: '#7B5CC4',
+  CR: '#1F86C9',
+  FS: '#F58C45',
+}
+export const sportColor = (id: string) => SPORT_COLORS[id] ?? '#F58C45'

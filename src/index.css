@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-ground: #0b1530;
+  --color-panel: #13234a;
+  --color-mid: #27407f;
+  --color-brand: #f58c45;
+  --color-brand-soft: #ffb27d;
+  --color-soft: #aeb8da;
+  --color-live: #ff4d5e;
+  --font-display: 'Anton', 'Impact', sans-serif;
+  --font-head: 'Montserrat', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+}
+
+:root {
+  color-scheme: dark;
+  --ground: #0b1530;
+  --panel: #13234a;
+  --mid: #27407f;
+  --brand: #f58c45;
+  --soft: #aeb8da;
+}
+
+html { background: var(--ground); }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: #fff;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 700px at 15% -10%, #2a4590 0%, transparent 60%),
+    radial-gradient(900px 600px at 110% 10%, #1b2f66 0%, transparent 55%),
+    linear-gradient(180deg, #13245a 0%, #0b1530 45%, #070e22 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--brand); color: #0b1530; }
+
+/* ---------- Glass ---------- */
+.glass {
+  background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+  border: 1px solid rgba(255,255,255,0.11);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 18px 40px -20px rgba(0,0,0,0.6);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+.glass-strong {
+  background: linear-gradient(160deg, rgba(39,64,127,0.55), rgba(19,35,74,0.75));
+  border: 1px solid rgba(255,255,255,0.13);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.1) inset, 0 24px 60px -24px rgba(0,0,0,0.7);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+.glass-hover { transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; }
+.glass-hover:hover { transform: translateY(-3px); border-color: rgba(245,140,69,0.45); box-shadow: 0 1px 0 rgba(255,255,255,0.1) inset, 0 24px 50px -20px rgba(245,140,69,0.35); }
+
+/* ---------- Lighthouse stripe band ---------- */
+.stripes {
+  height: 18px;
+  background: repeating-linear-gradient(-60deg, var(--brand) 0 22px, transparent 22px 44px);
+  opacity: .95;
+}
+.stripes-lg { height: 34px; background: repeating-linear-gradient(-60deg, var(--brand) 0 40px, transparent 40px 80px); }
+.stripes-move { animation: stripes-move 3s linear infinite; background-size: 200% 100%; }
+@keyframes stripes-move { to { background-position: -88px 0; } }
+
+/* ---------- Lighthouse beam ---------- */
+.beam {
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 160%;
+  pointer-events: none;
+  background: conic-gradient(from 200deg at 50% 0%, transparent 0deg, rgba(255,255,255,0.10) 14deg, rgba(255,220,180,0.05) 22deg, transparent 34deg);
+  transform-origin: 50% 0%;
+  animation: beam-sweep 9s ease-in-out infinite alternate;
+  filter: blur(2px);
+}
+@keyframes beam-sweep { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+
+@keyframes twinkle { 0%,100% { opacity: .15; transform: scale(.8); } 50% { opacity: .95; transform: scale(1.1); } }
+
+/* ---------- Live dot ---------- */
+.live-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: var(--color-live); }
+.live-dot::after { content: ''; position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid var(--color-live); animation: ping 1.4s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes ping { 75%,100% { transform: scale(2); opacity: 0; } }
+
+.text-gradient-brand { background: linear-gradient(90deg, #ffd0a8, var(--brand)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.thin-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 8px; }
+
+.font-display { letter-spacing: 0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .beam, .stripes-move, .live-dot::after { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Print (Export PDF) ---------- */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #0b1530 !important; }
+  .no-print { display: none !important; }
+  .print-page { break-after: page; }
+  .beam, .animate-twinkle { display: none !important; }
+  .glass, .glass-strong { backdrop-filter: none !important; background: #16285a !important; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }

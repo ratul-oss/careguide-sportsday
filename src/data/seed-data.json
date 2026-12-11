@@ -1,0 +1,1165 @@
+{
+ "event": {
+  "name": "Care Guide Sports Day 2026",
+  "date": "2026-12-12",
+  "timezone": "Asia/Dhaka",
+  "venue": "Metroplex Sporting Complex, Dhaka 1219",
+  "dayStart": "06:00",
+  "firstMatch": "06:10",
+  "dayEnd": "12:00",
+  "closing": "11:30",
+  "minGapMinutes": 3
+ },
+ "sports": [
+  {
+   "id": "BD",
+   "name": "Badminton",
+   "venue": "Badminton Courts",
+   "format": "Doubles · one game to 15 (cap 17)",
+   "teamType": "doubles",
+   "matchMinutes": 12,
+   "courts": [
+    "Court 1",
+    "Court 2",
+    "Court 3"
+   ],
+   "teams": [
+    {
+     "id": "BD-01",
+     "name": "BD-01",
+     "players": [
+      "Md Jewel Hasan",
+      "Abdul Kader"
+     ]
+    },
+    {
+     "id": "BD-02",
+     "name": "BD-02",
+     "players": [
+      "Saleem Mannan",
+      "TA Dipu"
+     ]
+    },
+    {
+     "id": "BD-03",
+     "name": "BD-03",
+     "players": [
+      "Dedarul Alom Shuvo",
+      "Muqarrab Sam"
+     ]
+    },
+    {
+     "id": "BD-04",
+     "name": "BD-04",
+     "players": [
+      "Aminul Islam Akash",
+      "Aldrin Probhudan"
+     ]
+    },
+    {
+     "id": "BD-05",
+     "name": "BD-05",
+     "players": [
+      "Hasan Rakib",
+      "Moshiur Shahed"
+     ]
+    },
+    {
+     "id": "BD-06",
+     "name": "BD-06",
+     "players": [
+      "Murad Hossain",
+      "Rownak Ehsan"
+     ]
+    },
+    {
+     "id": "BD-07",
+     "name": "BD-07",
+     "players": [
+      "Shohidul Islam",
+      "Asif Mannan"
+     ]
+    },
+    {
+     "id": "BD-08",
+     "name": "BD-08",
+     "players": [
+      "Labony Akter",
+      "Rakibuzzaman Rakib"
+     ]
+    },
+    {
+     "id": "BD-09",
+     "name": "BD-09",
+     "players": [
+      "Muzadded",
+      "Mahmudul Hasan"
+     ]
+    },
+    {
+     "id": "BD-10",
+     "name": "BD-10",
+     "players": [
+      "Al Mahi Talukder",
+      "Ahnaf Tazzoyar Rakib"
+     ]
+    },
+    {
+     "id": "BD-11",
+     "name": "BD-11",
+     "players": [
+      "Tarqul Alam Opi",
+      "Sarowar Hossain"
+     ]
+    },
+    {
+     "id": "BD-12",
+     "name": "BD-12",
+     "players": [
+      "Saif Hasan",
+      "Hossain Rijvi"
+     ]
+    },
+    {
+     "id": "BD-13",
+     "name": "BD-13",
+     "players": [
+      "M.H Shagor",
+      "Arafat Hossain"
+     ]
+    },
+    {
+     "id": "BD-14",
+     "name": "BD-14",
+     "players": [
+      "Khalid Ibne Mostafa",
+      "Abdul Mozid Fahim"
+     ]
+    },
+    {
+     "id": "BD-15",
+     "name": "BD-15",
+     "players": [
+      "Abdur Rahman",
+      "Tamim Sharukh"
+     ]
+    },
+    {
+     "id": "BD-16",
+     "name": "BD-16",
+     "players": [
+      "Rifat Dipto",
+      "Abdullah Al Kaisan"
+     ]
+    },
+    {
+     "id": "BD-17",
+     "name": "BD-17",
+     "players": [
+      "Mizanur Rahman",
+      "Bandhu Dhrubo"
+     ]
+    },
+    {
+     "id": "BD-18",
+     "name": "BD-18",
+     "players": [
+      "Kareem Biplob",
+      "Shahjalal Rafi"
+     ]
+    },
+    {
+     "id": "BD-19",
+     "name": "BD-19",
+     "players": [
+      "Muhaimenul Mahi",
+      "Arman Shuvo"
+     ]
+    },
+    {
+     "id": "BD-20",
+     "name": "BD-20",
+     "players": [
+      "Saajib Khaldun",
+      "Nickson Stephen Gomes"
+     ]
+    },
+    {
+     "id": "BD-21",
+     "name": "BD-21",
+     "players": [
+      "Malik Md. Apu Rahman",
+      "Nahiyan Aziz"
+     ]
+    },
+    {
+     "id": "BD-22",
+     "name": "BD-22",
+     "players": [
+      "Abir Rahman",
+      "Mustakim Zaman"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "id": "BD R1-1",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-09"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-02"
+     },
+     "court": "Court 3",
+     "start": "06:10",
+     "end": "06:22",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R1-2",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-03"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-21"
+     },
+     "court": "Court 2",
+     "start": "06:10",
+     "end": "06:22",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R1-5",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-14"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-11"
+     },
+     "court": "Court 1",
+     "start": "06:10",
+     "end": "06:22",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-4",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-06"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-17"
+     },
+     "court": "Court 1",
+     "start": "06:22",
+     "end": "06:34",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R1-3",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-08"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-15"
+     },
+     "court": "Court 2",
+     "start": "06:25",
+     "end": "06:37",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-2",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-16"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R1-2"
+     },
+     "court": "Court 3",
+     "start": "06:25",
+     "end": "06:37",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R1-4",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-04"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-18"
+     },
+     "court": "Court 2",
+     "start": "06:40",
+     "end": "06:52",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-3",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-07"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R1-3"
+     },
+     "court": "Court 1",
+     "start": "06:40",
+     "end": "06:52",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD QF-2",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD R16-3"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R16-4"
+     },
+     "court": "Court 1",
+     "start": "06:55",
+     "end": "07:07",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-5",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD R1-4"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-05"
+     },
+     "court": "Court 2",
+     "start": "07:01",
+     "end": "07:13",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-8",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-22"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-10"
+     },
+     "court": "Court 3",
+     "start": "07:01",
+     "end": "07:13",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R1-6",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-01"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-12"
+     },
+     "court": "Court 1",
+     "start": "07:07",
+     "end": "07:19",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-1",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD R1-1"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BD-20"
+     },
+     "court": "Court 2",
+     "start": "07:13",
+     "end": "07:25",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-7",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-19"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R1-6"
+     },
+     "court": "Court 1",
+     "start": "07:22",
+     "end": "07:34",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD R16-6",
+     "round": "Round of 16",
+     "sideA": {
+      "type": "team",
+      "ref": "BD-13"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R1-5"
+     },
+     "court": "Court 2",
+     "start": "07:25",
+     "end": "07:37",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD QF-1",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD R16-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R16-2"
+     },
+     "court": "Court 3",
+     "start": "07:28",
+     "end": "07:40",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD QF-4",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD R16-7"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R16-8"
+     },
+     "court": "Court 1",
+     "start": "07:37",
+     "end": "07:49",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD QF-3",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD R16-5"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD R16-6"
+     },
+     "court": "Court 2",
+     "start": "07:40",
+     "end": "07:52",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD SF-1",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD QF-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD QF-2"
+     },
+     "court": "Court 3",
+     "start": "07:43",
+     "end": "07:55",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD SF-2",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD QF-3"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD QF-4"
+     },
+     "court": "Court 1",
+     "start": "07:55",
+     "end": "08:07",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BD Final",
+     "round": "Final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BD SF-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BD SF-2"
+     },
+     "court": "Court 1",
+     "start": "10:43",
+     "end": "10:55",
+     "winner": null,
+     "score": null
+    }
+   ]
+  },
+  {
+   "id": "TT",
+   "name": "Table Tennis",
+   "venue": "Table Tennis Zone",
+   "format": "Doubles · best of 3 games to 11",
+   "teamType": "doubles",
+   "matchMinutes": 12,
+   "courts": [
+    "Table 1",
+    "Table 2"
+   ],
+   "teams": [
+    {
+     "id": "TT-01",
+     "name": "TT-01",
+     "players": [
+      "Asif Mannan",
+      "Sarowar Hossain"
+     ]
+    },
+    {
+     "id": "TT-02",
+     "name": "TT-02",
+     "players": [
+      "Hossain Rijvi",
+      "Ahnaf Tazzoyar Rakib"
+     ]
+    },
+    {
+     "id": "TT-03",
+     "name": "TT-03",
+     "players": [
+      "Dedarul Alom Shuvo",
+      "Abdur Rahman"
+     ]
+    },
+    {
+     "id": "TT-04",
+     "name": "TT-04",
+     "players": [
+      "Tarqul Alam Opi",
+      "Joy Ahmed"
+     ]
+    },
+    {
+     "id": "TT-05",
+     "name": "TT-05",
+     "players": [
+      "Sabrul Islam",
+      "Shahjalal Rafi"
+     ]
+    },
+    {
+     "id": "TT-06",
+     "name": "TT-06",
+     "players": [
+      "Mustakim Zaman",
+      "Labony Akter"
+     ]
+    },
+    {
+     "id": "TT-07",
+     "name": "TT-07",
+     "players": [
+      "Rownak Ehsan",
+      "Sultan Mahmood"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "id": "TT R1-3",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "TT-05"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "TT-06"
+     },
+     "court": "Table 1",
+     "start": "06:10",
+     "end": "06:22",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "TT R1-1",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "TT-01"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "TT-02"
+     },
+     "court": "Table 1",
+     "start": "06:25",
+     "end": "06:37",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "TT R1-2",
+     "round": "Round 1",
+     "sideA": {
+      "type": "team",
+      "ref": "TT-03"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "TT-04"
+     },
+     "court": "Table 1",
+     "start": "07:10",
+     "end": "07:22",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "TT SF-2",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "team",
+      "ref": "TT-07"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "TT R1-3"
+     },
+     "court": "Table 2",
+     "start": "07:16",
+     "end": "07:28",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "TT SF-1",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "TT R1-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "TT R1-2"
+     },
+     "court": "Table 1",
+     "start": "09:07",
+     "end": "09:19",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "TT Final",
+     "round": "Final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "TT SF-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "TT SF-2"
+     },
+     "court": "Table 1",
+     "start": "11:13",
+     "end": "11:25",
+     "winner": null,
+     "score": null
+    }
+   ]
+  },
+  {
+   "id": "BL",
+   "name": "Billiard",
+   "venue": "Billiard Lounge",
+   "format": "Doubles · one frame of 8-ball, 12-min cap",
+   "teamType": "doubles",
+   "matchMinutes": 12,
+   "courts": [
+    "Table A",
+    "Table B",
+    "Table C"
+   ],
+   "teams": [
+    {
+     "id": "BL-01",
+     "name": "BL-01",
+     "players": [
+      "Rownak Ehsan",
+      "Sultan Mahmood"
+     ]
+    },
+    {
+     "id": "BL-02",
+     "name": "BL-02",
+     "players": [
+      "Ahnaf Tazzoyar Rakib",
+      "Sarowar Hossain"
+     ]
+    },
+    {
+     "id": "BL-03",
+     "name": "BL-03",
+     "players": [
+      "Tarqul Alam Opi",
+      "Meer Abed"
+     ]
+    },
+    {
+     "id": "BL-04",
+     "name": "BL-04",
+     "players": [
+      "Shahjalal Rafi",
+      "Saleem Mannan"
+     ]
+    },
+    {
+     "id": "BL-05",
+     "name": "BL-05",
+     "players": [
+      "Alfie Abdullah",
+      "Muqarrab Sam"
+     ]
+    },
+    {
+     "id": "BL-06",
+     "name": "BL-06",
+     "players": [
+      "Asif Mannan",
+      "Tanzim Abid"
+     ]
+    },
+    {
+     "id": "BL-07",
+     "name": "BL-07",
+     "players": [
+      "Hasan Rakib",
+      "Ahnaf Alvi"
+     ]
+    },
+    {
+     "id": "BL-08",
+     "name": "BL-08",
+     "players": [
+      "Saif Hasan",
+      "M.H Shagor"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "id": "BL QF-4",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "team",
+      "ref": "BL-07"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BL-08"
+     },
+     "court": "Table A",
+     "start": "06:10",
+     "end": "06:22",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BL QF-2",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "team",
+      "ref": "BL-03"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BL-04"
+     },
+     "court": "Table A",
+     "start": "06:25",
+     "end": "06:37",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BL QF-1",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "team",
+      "ref": "BL-01"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BL-02"
+     },
+     "court": "Table A",
+     "start": "06:40",
+     "end": "06:52",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BL QF-3",
+     "round": "Quarter-final",
+     "sideA": {
+      "type": "team",
+      "ref": "BL-05"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "BL-06"
+     },
+     "court": "Table A",
+     "start": "07:10",
+     "end": "07:22",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BL SF-1",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BL QF-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BL QF-2"
+     },
+     "court": "Table A",
+     "start": "08:31",
+     "end": "08:43",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BL SF-2",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BL QF-3"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BL QF-4"
+     },
+     "court": "Table B",
+     "start": "08:31",
+     "end": "08:43",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "BL Final",
+     "round": "Final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "BL SF-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "BL SF-2"
+     },
+     "court": "Table A",
+     "start": "10:58",
+     "end": "11:10",
+     "winner": null,
+     "score": null
+    }
+   ]
+  },
+  {
+   "id": "CR",
+   "name": "Indoor Cricket",
+   "venue": "Indoor Cricket Arena",
+   "format": "Squads · 4 overs a side",
+   "teamType": "squad",
+   "matchMinutes": 30,
+   "courts": [
+    "Cricket Arena"
+   ],
+   "teams": [
+    {
+     "id": "CR-1",
+     "name": "Beacon Strikers",
+     "players": [
+      "Muqarrab Sam",
+      "Khalid Ibne Mostafa",
+      "Abdul Mozid Fahim",
+      "Alfie Abdullah",
+      "Sabrul Islam",
+      "Moshiur Shahed"
+     ]
+    },
+    {
+     "id": "CR-2",
+     "name": "Harbour Hawks",
+     "players": [
+      "Rownak Ehsan",
+      "Tarqul Alam Opi",
+      "Asif Mannan",
+      "Abdul Kader",
+      "Ahnaf Tazzoyar Rakib",
+      "Dedarul Alom Shuvo"
+     ]
+    },
+    {
+     "id": "CR-3",
+     "name": "Starlight Smashers",
+     "players": [
+      "Arafat Hossain",
+      "Sultan Mahmood",
+      "Murad Hossain",
+      "Muzadded",
+      "Tanzim Abid",
+      "Rakibuzzaman Rakib"
+     ]
+    },
+    {
+     "id": "CR-4",
+     "name": "Tide Titans",
+     "players": [
+      "Mustakim Zaman",
+      "Shahjalal Rafi",
+      "Md Jewel Hasan",
+      "Emon Saha",
+      "M.H Shagor"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "id": "CR SF-1",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "team",
+      "ref": "CR-1"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "CR-4"
+     },
+     "court": "Cricket Arena",
+     "start": "09:07",
+     "end": "09:37",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "CR SF-2",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "team",
+      "ref": "CR-2"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "CR-3"
+     },
+     "court": "Cricket Arena",
+     "start": "09:37",
+     "end": "10:07",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "CR Final",
+     "round": "Final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "CR SF-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "CR SF-2"
+     },
+     "court": "Cricket Arena",
+     "start": "10:10",
+     "end": "10:40",
+     "winner": null,
+     "score": null
+    }
+   ]
+  },
+  {
+   "id": "FS",
+   "name": "Futsal",
+   "venue": "Futsal Pitch",
+   "format": "5-a-side, rolling subs · 2 × 8 min",
+   "teamType": "squad",
+   "matchMinutes": 18,
+   "courts": [
+    "Futsal Pitch"
+   ],
+   "teams": [
+    {
+     "id": "FS-1",
+     "name": "Lighthouse Lions",
+     "players": [
+      "Md Adrian",
+      "Dedarul Alom Shuvo",
+      "Mustakim Zaman",
+      "Arafat Hossain",
+      "Mahmudul Hasan",
+      "Moshiur Shahed"
+     ]
+    },
+    {
+     "id": "FS-2",
+     "name": "Ocean Eagles",
+     "players": [
+      "Shahjalal Rafi",
+      "Ahnaf Alvi",
+      "Saleem Mannan",
+      "Rifat Dipto",
+      "Asif Mannan",
+      "Abdul Mozid Fahim"
+     ]
+    },
+    {
+     "id": "FS-3",
+     "name": "North Star FC",
+     "players": [
+      "Sabrul Islam",
+      "Sarowar Hossain",
+      "Alfie Abdullah",
+      "Kareem Biplob",
+      "Ahnaf Tazzoyar Rakib",
+      "Rownak Ehsan"
+     ]
+    },
+    {
+     "id": "FS-4",
+     "name": "Coastal Kings",
+     "players": [
+      "Zawad Rahman",
+      "Tarqul Alam Opi",
+      "Al Mahi Talukder",
+      "Saif Hasan",
+      "Hossain Rijvi"
+     ]
+    }
+   ],
+   "matches": [
+    {
+     "id": "FS SF-1",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "team",
+      "ref": "FS-1"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "FS-4"
+     },
+     "court": "Futsal Pitch",
+     "start": "06:40",
+     "end": "06:58",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "FS SF-2",
+     "round": "Semi-final",
+     "sideA": {
+      "type": "team",
+      "ref": "FS-2"
+     },
+     "sideB": {
+      "type": "team",
+      "ref": "FS-3"
+     },
+     "court": "Futsal Pitch",
+     "start": "08:10",
+     "end": "08:28",
+     "winner": null,
+     "score": null
+    },
+    {
+     "id": "FS Final",
+     "round": "Final",
+     "sideA": {
+      "type": "winnerOf",
+      "ref": "FS SF-1"
+     },
+     "sideB": {
+      "type": "winnerOf",
+      "ref": "FS SF-2"
+     },
+     "court": "Futsal Pitch",
+     "start": "08:46",
+     "end": "09:04",
+     "winner": null,
+     "score": null
+    }
+   ]
+  }
+ ]
+}

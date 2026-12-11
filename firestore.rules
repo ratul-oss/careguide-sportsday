@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function email() { return request.auth.token.email.lower(); }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(email())); }
+    function isOwner() { return isAdmin() && get(/databases/$(database)/documents/admins/$(email())).data.role == 'owner'; }
+
+    // Public View: anyone can read, only admins can write
+    match /event/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /sports/{sportId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /{sub}/{docId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin list: you can read your own entry (to check access); admins read all.
+    // Any admin can add/remove admins; only owners can add/remove owners. Nobody removes themselves.
+    match /admins/{adminEmail} {
+      allow read: if signedIn() && (adminEmail == email() || isAdmin());
+      allow create: if isOwner() || (isAdmin() && request.resource.data.role == 'admin');
+      allow update: if isOwner() || (isAdmin() && resource.data.role == 'admin' && request.resource.data.role == 'admin');
+      allow delete: if adminEmail != email() && (isOwner() || (isAdmin() && resource.data.role == 'admin'));
+    }
+
+    // Activity log: admins only, append + mark undone
+    match /log/{id} {
+      allow read, create: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['undone']);
+      allow delete: if false;
+    }
+
+    // Each admin's own draft
+    match /drafts/{adminEmail} {
+      allow read, write: if isAdmin() && adminEmail == email();
+    }
+  }
+}
