@@ -83,7 +83,7 @@ export type Op =
  * Three-way field merge: only what the draft changed relative to its base is written,
  * so two admins editing different teams / matches never overwrite each other.
  */
-export function diffOps(draft: AppState, base: AppState, live: AppState | null): Op[] {
+export function diffOps(draft: AppState, base: AppState, live: AppState | null, conflicts?: string[]): Op[] {
   const dd = toDocs(draft)
   const bd = toDocs(base)
   const ld = live ? toDocs(live) : new Map()
@@ -94,11 +94,22 @@ export function diffOps(draft: AppState, base: AppState, live: AppState | null):
       if (!same(data, ld.get(path))) ops.push({ kind: 'set', path, data })
       continue
     }
+    const l = ld.get(path) as Record<string, unknown>
     const fields: Record<string, unknown> = {}
-    for (const k of new Set([...Object.keys(data), ...Object.keys(b)])) if (!same(data[k], b[k])) fields[k] = data[k]
+    for (const k of new Set([...Object.keys(data), ...Object.keys(b)])) {
+      if (same(data[k], b[k])) continue
+      // Someone published a different value since this draft was started: the live value wins,
+      // so an old draft can never bring back outdated data.
+      if (live && !same(b[k], l[k]) && !(k === 'photo')) { conflicts?.push(`${path}.${k}`); continue }
+      fields[k] = data[k]
+    }
     if (Object.keys(fields).length) ops.push({ kind: 'update', path, fields })
   }
-  for (const path of bd.keys()) if (!dd.has(path) && ld.has(path)) ops.push({ kind: 'delete', path })
+  for (const path of bd.keys()) {
+    if (dd.has(path) || !ld.has(path)) continue
+    if (live && !same(bd.get(path), ld.get(path))) { conflicts?.push(path); continue }
+    ops.push({ kind: 'delete', path })
+  }
   return ops
 }
 
@@ -394,8 +405,8 @@ export async function executeOps(ops: Op[], live: AppState | null) {
   }
 }
 
-export async function publish(draft: AppState, base: AppState, live: AppState | null, by: string, note?: string) {
-  const ops = diffOps(draft, base, live)
+export async function publish(draft: AppState, base: AppState, live: AppState | null, by: string, note?: string, conflicts: string[] = []) {
+  const ops = diffOps(draft, base, live, conflicts)
   if (!ops.length) return 0
   await executeOps(ops, live)
   await addLog(by, `Published ${describeOps(ops)}${note ? ` · ${note}` : ''}`, live ?? undefined)

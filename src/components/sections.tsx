@@ -9,7 +9,7 @@ import { champion, finalOf, hasBye, possibleTeams, teamPath, matchById } from '.
 import { eventInstant, fmt12, humanDuration, longDate, toMin } from '../lib/time'
 import { allMatches, matchStatus, useLive, type FlatMatch } from '../lib/live'
 import { Avatar, AvatarStack, LogoTile, SectionTitle, SportChip, SportIcon, Stars, Stripes, lighten } from './brand'
-import { MatchCard, StatusBadge } from './match'
+import { MatchCard, StatusBadge, ViewersTile } from './match'
 import { Bracket } from './Bracket'
 
 // ---------------------------------------------------------------------------
@@ -114,6 +114,7 @@ export function Hero() {
                 <div className="text-sm text-soft">{s.l}</div>
               </motion.div>
             ))}
+            <ViewersTile />
           </motion.div>
         </div>
       </div>
@@ -363,6 +364,23 @@ export function TeamCard({ sport, teamId, index }: { sport: Sport; teamId: strin
   )
 }
 
+/** Shown for "open for all" sports instead of teams, bracket and times. */
+export function OpenCard({ sport, compact = false }: { sport: Sport; compact?: boolean }) {
+  const color = sportColor(sport.id)
+  return (
+    <div className={`glass relative overflow-hidden rounded-3xl text-center ${compact ? 'p-6' : 'p-8 sm:p-10'}`}>
+      <div className="absolute inset-0 opacity-70" style={{ background: `radial-gradient(circle at 50% 0%, ${color}45, transparent 60%)` }} />
+      <div className="relative">
+        <motion.div animate={{ y: [0, -8, 0], rotate: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }} className="mx-auto inline-block" style={{ color }}>
+          <SportIcon id={sport.id} className={compact ? 'h-12 w-12 drop-shadow-[0_0_24px_currentColor]' : 'h-16 w-16 drop-shadow-[0_0_24px_currentColor]'} />
+        </motion.div>
+        <div className={`mt-3 font-display uppercase ${compact ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>Open <span className="text-brand">for all</span></div>
+        <p className="mx-auto mt-3 max-w-md text-soft">No sign-up and no fixed teams. Anyone can come to {sport.venue} and play {sport.name} any time during the event. Just turn up!</p>
+      </div>
+    </div>
+  )
+}
+
 /** Shown instead of the team list while a sport's teams are not decided yet. */
 export function TbaCard({ sport }: { sport: Sport }) {
   const color = sportColor(sport.id)
@@ -389,9 +407,9 @@ export function TeamsGrid({ filter }: { filter: string }) {
         <div key={s.id}>
           <div className="mb-4 flex items-center gap-3">
             <SportChip id={s.id} name={s.name} />
-            <span className="text-sm text-soft">{s.tba ? 'Teams to be announced' : `${s.teams.length} ${s.teamType === 'doubles' ? 'doubles teams' : 'squads'} · first name is captain`}</span>
+            <span className="text-sm text-soft">{s.open ? 'Open for all' : s.tba ? 'Teams to be announced' : `${s.teams.length} ${s.teamType === 'doubles' ? 'doubles teams' : 'squads'} · first name is captain`}</span>
           </div>
-          {s.tba ? <TbaCard sport={s} /> : (
+          {s.open ? <OpenCard sport={s} compact /> : s.tba ? <TbaCard sport={s} /> : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {s.teams.map((t, i) => <TeamCard key={t.id} sport={s} teamId={t.id} index={i} />)}
             </div>
@@ -427,10 +445,10 @@ export function Brackets({ filter }: { filter: string }) {
         <div key={s.id} className="glass rounded-3xl p-4 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <SportChip id={s.id} name={s.name} />
-            <span className="text-sm text-soft">{s.format}</span>
+            <span className="text-sm text-soft">{s.open ? 'Open for all · no knockout' : s.format}</span>
             <Link to={`/sport/${s.id}`} className="ml-auto inline-flex items-center gap-1 font-head text-sm font-bold text-brand hover:underline">Open <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <LazyMount minHeight={360}><Bracket sport={s} /></LazyMount>
+          {s.open ? <OpenCard sport={s} compact /> : <LazyMount minHeight={360}><Bracket sport={s} /></LazyMount>}
         </div>
       ))}
     </div>
@@ -526,9 +544,9 @@ export function SportPoster({ sport }: { sport: Sport }) {
         </div>
         <p className="mt-8 font-head text-sm font-extrabold uppercase tracking-[0.4em] text-brand">Official</p>
         <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="font-display text-[16vw] uppercase leading-[0.85] sm:text-[8.5rem]">{sport.name}</motion.h1>
-        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-display text-[11vw] uppercase leading-[0.9] text-brand sm:text-7xl">{sport.tba ? 'To be announced' : 'Line-up'}</motion.div>
+        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="font-display text-[11vw] uppercase leading-[0.9] text-brand sm:text-7xl">{sport.open ? 'Open for all' : sport.tba ? 'To be announced' : 'Line-up'}</motion.div>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[[sport.tba ? 'TBA' : players, 'players'], [sport.tba ? 'TBA' : sport.teams.length, sport.teamType === 'doubles' ? 'doubles teams' : 'squads'], [sport.matches.length, 'knockout matches'], [sport.courts.length, sport.courts.length === 1 ? 'venue' : sport.id === 'BD' ? 'courts' : 'tables']].map(([n, l], i) => (
+          {[[sport.open ? 'All' : sport.tba ? 'TBA' : players, sport.open ? 'welcome' : 'players'], [sport.open ? '—' : sport.tba ? 'TBA' : sport.teams.length, sport.teamType === 'doubles' ? 'doubles teams' : 'squads'], [sport.open ? 'Free' : sport.matches.length, sport.open ? 'to join' : 'knockout matches'], [sport.courts.length, sport.courts.length === 1 ? 'venue' : sport.id === 'BD' ? 'courts' : 'tables']].map(([n, l], i) => (
             <motion.div key={String(l)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06 }} className="glass rounded-2xl p-4">
               <div className="font-display text-5xl">{n}</div>
               <div className="text-soft">{l}</div>
@@ -536,7 +554,7 @@ export function SportPoster({ sport }: { sport: Sport }) {
           ))}
         </div>
         <div className="mt-8 grid gap-6 sm:grid-cols-3">
-          {[['First serve', sorted[0] ? fmt12(sorted[0].start) : '—'], ['The final', f ? `${fmt12(f.start)} · ${f.court}` : '—'], ['Venue', sport.venue]].map(([k, v]) => (
+          {(sport.open ? [['When', 'Any time during the event'], ['Format', 'Open play, no knockout'], ['Venue', sport.venue]] : [['First serve', sorted[0] ? fmt12(sorted[0].start) : '—'], ['The final', f ? `${fmt12(f.start)} · ${f.court}` : '—'], ['Venue', sport.venue]]).map(([k, v]) => (
             <div key={k} className="border-t-2 border-brand pt-3">
               <div className="text-sm text-soft">{k}</div>
               <div className="font-head text-2xl font-extrabold">{v}</div>

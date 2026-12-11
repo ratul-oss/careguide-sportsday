@@ -45,6 +45,7 @@ export interface Sport {
   matches: Match[]
   order?: number
   tba?: boolean // teams not decided yet: the public site shows "To be announced"
+  open?: boolean // "open for all": no teams or knockout, anyone can turn up and play
 }
 
 export interface Player {

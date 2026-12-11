@@ -177,11 +177,13 @@ function Console({ user }: { user: AdminUser }) {
     if (hard.length && !(await confirm('Publish with problems?', <>The clash checker found <b className="text-white">{hard.length}</b> problem{hard.length > 1 ? 's' : ''}. Everyone will see this schedule. Publish anyway?</>, 'Publish anyway', true))) return
     setBusy(true)
     try {
-      const n = await publish(target, base, live, user.email, note)
+      const conflicts: string[] = []
+      const n = await publish(target, base, live, user.email, note, conflicts)
       setDirty(false)
       setDraftState(null)
       await saveDraft(user.email, null)
-      toast(n ? `Published ${n} change${n > 1 ? 's' : ''}. The View updates now.` : 'Nothing to publish.')
+      const kept = conflicts.length ? ` ${conflicts.length} older change${conflicts.length > 1 ? 's were' : ' was'} skipped because someone published a newer version.` : ''
+      toast(n ? `Published ${n} change${n > 1 ? 's' : ''}. The View updates now.${kept}` : `Nothing to publish.${kept}`)
     } catch (e) {
       toast('Publish failed: ' + (e as Error).message, 'err')
     } finally { setBusy(false) }

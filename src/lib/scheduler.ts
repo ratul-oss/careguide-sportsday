@@ -42,6 +42,7 @@ function rng(seed: number) {
 function buildJobs(state: AppState): Job[] {
   const jobs: Job[] = []
   for (const sport of state.sports) {
+    if (sport.open) continue // open-for-all sports have no fixed matches
     const mm = matchById(sport)
     const tm = teamById(sport)
     for (const match of sport.matches) {

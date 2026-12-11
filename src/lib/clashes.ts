@@ -24,6 +24,7 @@ export function findIssues(state: AppState): Issue[] {
   const rows: Row[] = []
   const issues: Issue[] = []
   for (const sport of state.sports) {
+    if (sport.open) continue
     const mm = matchById(sport)
     const tm = teamById(sport)
     for (const m of sport.matches) {

@@ -13,9 +13,10 @@ import { db, firebaseEnabled } from './firebase'
 
 export interface Presence { watching: number; admins: number; visits: number | null }
 
-const HEARTBEAT_MS = 90_000
-const WINDOW_MS = 210_000
-const POLL_MS = 45_000
+// Tuned for the free Firestore plan (20k writes / 50k reads a day) with a few hundred visitors.
+const HEARTBEAT_MS = 150_000
+const WINDOW_MS = 330_000
+const POLL_MS = 120_000
 
 const tabId = (() => {
   try {
@@ -29,7 +30,7 @@ let isAdmin = false
 let started = false
 
 async function beat() {
-  if (!firebaseEnabled || !db || document.visibilityState === 'hidden') return
+  if (!firebaseEnabled || !db) return
   try {
     await setDoc(doc(db, 'presence', tabId), { at: serverTimestamp() })
     if (isAdmin) await setDoc(doc(db, 'adminPresence', tabId), { at: serverTimestamp() })
@@ -47,7 +48,8 @@ function start() {
   started = true
   beat()
   setInterval(beat, HEARTBEAT_MS)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); else beat() })
+  // a tab in the background still counts (phones pause it; it drops off after ~4 min)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') beat() })
   window.addEventListener('pagehide', () => { leave() })
   // count each browser once
   try {
@@ -67,18 +69,23 @@ export function setPresenceAdmin(v: boolean) {
   else deleteDoc(doc(db, 'adminPresence', tabId)).catch(() => { /* ignore */ })
 }
 
+let polls = 0
+let last: Presence = { watching: 1, admins: 0, visits: null }
 async function read(): Promise<Presence> {
   const since = Timestamp.fromMillis(Date.now() - WINDOW_MS)
+  // "watching" every poll; admins and total visits change slowly, so every third poll
+  const full = polls++ % 3 === 0
   const [w, a, v] = await Promise.all([
     getCountFromServer(query(collection(db!, 'presence'), where('at', '>', since))),
-    getCountFromServer(query(collection(db!, 'adminPresence'), where('at', '>', since))),
-    getDoc(doc(db!, 'stats', 'visits')),
+    full ? getCountFromServer(query(collection(db!, 'adminPresence'), where('at', '>', since))) : null,
+    full ? getDoc(doc(db!, 'stats', 'visits')) : null,
   ])
-  return {
+  last = {
     watching: Math.max(1, w.data().count),
-    admins: a.data().count,
-    visits: v.exists() ? Number(v.data().count) || null : null,
+    admins: a ? a.data().count : last.admins,
+    visits: v ? (v.exists() ? Number(v.data().count) || null : null) : last.visits,
   }
+  return last
 }
 
 /** Start tracking this tab and poll the counts. Returns an unsubscribe function. */

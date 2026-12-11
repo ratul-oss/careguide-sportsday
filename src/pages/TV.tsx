@@ -116,7 +116,8 @@ export function TV() {
     const s: { key: string; title: string; kicker: string }[] = []
     s.push({ key: 'now', title: live.length ? 'Now playing' : 'Up next', kicker: live.length ? 'Live' : 'Coming up' })
     if (live.length) s.push({ key: 'next', title: 'Up next', kicker: 'Coming up' })
-    for (const sp of state.sports) s.push({ key: 'bracket:' + sp.id, title: sp.name, kicker: 'Knockout bracket' })
+    for (const sp of state.sports) if (!sp.open) s.push({ key: 'bracket:' + sp.id, title: sp.name, kicker: 'Knockout bracket' })
+    if (state.sports.some((sp) => sp.open)) s.push({ key: 'open', title: 'Open for all', kicker: 'Just turn up' })
     s.push({ key: 'results', title: results.length ? 'Results' : 'Champions', kicker: results.length ? 'Latest' : 'Glory' })
     return s
   }, [live.length, results.length, state.sports])
@@ -176,6 +177,19 @@ export function TV() {
                 {!live.length && !next.length && <div className="col-span-full grid place-items-center font-display text-5xl text-soft">That is a wrap!</div>}
               </div>
             )}
+            {slide.key === 'open' && (
+              <div className="grid h-full grid-cols-2 place-content-center gap-8 px-[4vw]">
+                {state.sports.filter((sp) => sp.open).map((sp) => (
+                  <div key={sp.id} className="glass relative flex flex-col items-center justify-center overflow-hidden rounded-3xl p-[3vw] text-center">
+                    <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 0%, ${sportColor(sp.id)}55, transparent 65%)` }} />
+                    <motion.div animate={{ y: [0, -12, 0], rotate: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }} style={{ color: sportColor(sp.id) }} className="relative"><SportIcon id={sp.id} className="h-[7vw] w-[7vw] drop-shadow-[0_0_30px_currentColor]" /></motion.div>
+                    <div className="relative mt-[2vh] font-display text-[4vw] uppercase leading-none">{sp.name}</div>
+                    <div className="relative mt-[1vh] font-display text-[3vw] uppercase leading-none text-brand">Open for all</div>
+                    <div className="relative mt-[2vh] text-[1.3vw] text-soft">Anyone can play · any time · {sp.venue}</div>
+                  </div>
+                ))}
+              </div>
+            )}
             {slide.key.startsWith('bracket:') && (() => {
               const sp = state.sports.find((s) => s.id === slide.key.split(':')[1])
               return sp ? <div className="glass h-full rounded-3xl p-5"><Bracket sport={sp} fit={{ w: size.w - 40, h: size.h - 60 }} /></div> : null
@@ -186,8 +200,8 @@ export function TV() {
                   {results.map(({ sport, m }) => <BigMatch key={m.id} sportId={sport.id} matchId={m.id} />)}
                 </div>
               ) : (
-                <div className="grid h-full grid-cols-5 gap-5">
-                  {state.sports.map((s) => {
+                <div className="grid h-full grid-flow-col auto-cols-fr gap-5">
+                  {state.sports.filter((s) => !s.open).map((s) => {
                     const t = champion(s)
                     return (
                       <div key={s.id} className="glass flex flex-col items-center justify-center rounded-3xl p-6 text-center">

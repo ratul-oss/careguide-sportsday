@@ -10,7 +10,7 @@ import { PageShell } from '../components/layout'
 import { Avatar, SectionTitle, SportChip } from '../components/brand'
 import { Bracket } from '../components/Bracket'
 import { MatchCard } from '../components/match'
-import { Brackets, Champions, FindMyMatches, Hero, OrderOfPlay, PlayerSchedule, Rules, SportPoster, SportTabs, TbaCard, TeamCard, TeamsGrid, firstMatchOf } from '../components/sections'
+import { Brackets, Champions, FindMyMatches, Hero, OrderOfPlay, PlayerSchedule, Rules, OpenCard, SportPoster, SportTabs, TbaCard, TeamCard, TeamsGrid, firstMatchOf } from '../components/sections'
 
 export function Home() {
   const { state } = useLive()
@@ -68,6 +68,9 @@ export function SportPage() {
             <Link key={s.id} to={`/sport/${s.id}`} className={`transition ${s.id === sport.id ? 'scale-105' : 'opacity-60 hover:opacity-100'}`}><SportChip id={s.id} name={s.name} /></Link>
           ))}
         </div>
+        {sport.open ? (
+          <section className="mt-12"><OpenCard sport={sport} /></section>
+        ) : (<>
         <section className="mt-12">
           <SectionTitle kicker={sport.name} title="Knockout bracket" />
           <div className="glass rounded-3xl p-4 sm:p-6"><Bracket sport={sport} /></div>
@@ -86,6 +89,7 @@ export function SportPage() {
             </div>
           )}
         </section>
+        </>)}
       </div>
     </PageShell>
   )

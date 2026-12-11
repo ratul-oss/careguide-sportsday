@@ -131,6 +131,7 @@ export function ViewersPill({ big = false, detail = false }: { big?: boolean; de
       </span>
       <motion.span key={p.watching} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-bold tabular-nums">{p.watching}</motion.span>
       <span className="text-soft">watching</span>
+      {!detail && p.visits ? <><span className="hidden text-white/25 sm:inline">|</span><span className="hidden tabular-nums sm:inline">{p.visits.toLocaleString()}</span><span className="hidden text-soft sm:inline">visits</span></> : null}
       {detail && (
         <>
           <span className="text-white/25">|</span>
@@ -140,5 +141,27 @@ export function ViewersPill({ big = false, detail = false }: { big?: boolean; de
         </>
       )}
     </span>
+  )
+}
+
+/** Big "watching now" tile for the home page hero. */
+export function ViewersTile() {
+  const p = usePresence()
+  const { meta } = useLive()
+  if (meta.source === 'local') return null
+  return (
+    <div className="glass col-span-2 flex items-center gap-4 rounded-2xl p-4">
+      <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-live/15 ring-1 ring-live/40">
+        <span className="absolute inset-0 animate-ping rounded-full bg-live/20" />
+        <Eye className="h-5 w-5 text-live" />
+      </span>
+      <div className="min-w-0">
+        <div className="flex items-baseline gap-2">
+          <motion.span key={p?.watching ?? 0} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-display text-4xl tabular-nums">{p ? p.watching : '…'}</motion.span>
+          <span className="font-head text-sm font-bold uppercase tracking-widest text-live">watching live</span>
+        </div>
+        <div className="text-sm text-soft">{p?.visits ? `${p.visits.toLocaleString()} visits so far` : 'People on the site right now'}{p && p.admins ? ` · ${p.admins} admin${p.admins === 1 ? '' : 's'} online` : ''}</div>
+      </div>
+    </div>
   )
 }
