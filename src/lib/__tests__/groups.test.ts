@@ -30,14 +30,14 @@ describe('25-team group fixture', () => {
     let x = s
     const m28 = () => x.matches.find((m) => m.id === 'BD M28')!
     expect(sideLabel(x, m28().sideA).label).toBe('Winner Group A')
-    expect(possibleTeams(x, m28().sideA).sort()).toEqual(['BD-01', 'BD-02', 'BD-03'])
-    x = applyResult(x, 'BD M1', 'A', '21-15') // 1 beats 2
-    x = applyResult(x, 'BD M12', 'B', '18-21') // 3 beats 2
+    expect(possibleTeams(x, m28().sideA).sort()).toEqual(['BD-01', 'BD-03', 'BD-04'])
+    x = applyResult(x, 'BD M1', 'A', '21-15') // 1 beats 4
+    x = applyResult(x, 'BD M12', 'B', '18-21') // 3 beats 4
     expect(resolveTeam(x, m28().sideA)).toBeNull()
     x = applyResult(x, 'BD M21', 'A', '21-10') // 1 beats 3
     const st = groupStandings(x, 'A')
     expect(st.complete).toBe(true)
-    expect(st.rows.map((r) => r.teamId)).toEqual(['BD-01', 'BD-03', 'BD-02'])
+    expect(st.rows.map((r) => r.teamId)).toEqual(['BD-01', 'BD-03', 'BD-04'])
     expect(resolveTeam(x, m28().sideA)).toBe('BD-01')
     const m32 = x.matches.find((m) => m.id === 'BD M32')!
     expect(resolveTeam(x, m32.sideB)).toBe('BD-03')
@@ -55,11 +55,11 @@ describe('25-team group fixture', () => {
   })
   it('three-way tie falls back to points difference', () => {
     let x = s
-    x = applyResult(x, 'BD M1', 'A', '21-19') // 1 beats 2 (+2)
-    x = applyResult(x, 'BD M12', 'A', '21-5') // 2 beats 3 (+16)
+    x = applyResult(x, 'BD M1', 'A', '21-19') // 1 beats 4 (+2)
+    x = applyResult(x, 'BD M12', 'A', '21-5') // 4 beats 3 (+16)
     x = applyResult(x, 'BD M21', 'B', '10-21') // 3 beats 1 (+11)
-    // 1: +2 -11 = -9 · 2: -2 +16 = +14 · 3: -16 +11 = -5
-    expect(groupStandings(x, 'A').rows.map((r) => r.teamId)).toEqual(['BD-02', 'BD-03', 'BD-01'])
+    // 1: +2 -11 = -9 · 4: -2 +16 = +14 · 3: -16 +11 = -5
+    expect(groupStandings(x, 'A').rows.map((r) => r.teamId)).toEqual(['BD-04', 'BD-03', 'BD-01'])
   })
 })
 
@@ -75,7 +75,7 @@ describe('played in order (no times)', () => {
     expect(onCourt(applyResult(s0, 'BD M1', 'A', '21-10'))).toEqual([2, 3])
   })
   it('never puts the same player on two courts', () => {
-    // after M1 (1v2) and M2 (24v25), next in line are M3 (22v23) and M4 (4v5)
+    // after M1 (1v4) and M2 (7v8), next in line are M3 (22v23) and M4 (2v5)
     let x = applyResult(s0, 'BD M1', 'A', '21-10')
     x = applyResult(x, 'BD M2', 'A', '21-10')
     expect(onCourt(x)).toEqual([3, 4])
