@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { CalendarClock, Menu, Monitor, Network, Search, ShieldCheck, Users, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { LogoTile, Stars, Stripes } from './brand'
-import { LiveIndicator } from './match'
+import { LiveIndicator, ViewersPill } from './match'
 import { useLive } from '../lib/live'
 import { longDate } from '../lib/time'
 
@@ -55,6 +55,7 @@ export function Header() {
           <NavLink to="/tv" className="rounded-xl px-3 py-2 font-head text-sm font-bold text-soft transition hover:bg-white/8 hover:text-white">TV mode</NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <ViewersPill />
           <span className="hidden sm:inline-flex"><LiveIndicator /></span>
           <button className="glass grid h-10 w-10 place-items-center rounded-xl lg:hidden" aria-label="Menu" onClick={() => setOpen((o) => !o)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -93,6 +94,7 @@ export function Footer() {
             <div className="font-display text-2xl uppercase">{state.event.name}</div>
             <div className="text-sm text-soft">{longDate(state.event.date)} · {state.event.venue}</div>
             <div className="mt-1 text-xs text-soft/70">Made with care by the Care Guide team</div>
+            <div className="mt-3"><ViewersPill detail /></div>
           </div>
           <Link to="/admin" className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-soft/80 hover:bg-white/8 hover:text-white sm:ml-auto">
             <ShieldCheck className="h-4 w-4" /> Admin

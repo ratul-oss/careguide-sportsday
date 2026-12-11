@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Clock3, MapPin, Trophy, WifiOff } from 'lucide-react'
+import { CheckCircle2, Clock3, Eye, MapPin, ShieldCheck, Trophy, WifiOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Match, Sport } from '../lib/types'
 import { sportColor } from '../lib/types'
@@ -8,6 +8,7 @@ import { matchById, sideLabel, shortId, teamById } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { matchStatus, useLive, type Status } from '../lib/live'
 import { AvatarStack, SportChip } from './brand'
+import { usePresence } from '../lib/usePresence'
 
 export function StatusBadge({ status, compact = false }: { status: Status; compact?: boolean }) {
   if (status === 'live')
@@ -113,6 +114,31 @@ export function LiveIndicator() {
     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 ring-1 ring-emerald-400/30" title={meta.source === 'local' ? 'Demo data (Firebase not connected yet)' : 'Realtime from Firebase'}>
       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
       {meta.source === 'local' ? 'Demo' : 'Live'} · updated {agoText}
+    </span>
+  )
+}
+
+/** "23 watching now" pill. `big` is for the TV; `detail` also shows admins online and total visits. */
+export function ViewersPill({ big = false, detail = false }: { big?: boolean; detail?: boolean }) {
+  const p = usePresence()
+  const { meta } = useLive()
+  if (!p || meta.source === 'local') return null
+  const title = `${p.watching} on the site now · ${p.admins} admin${p.admins === 1 ? '' : 's'} online${p.visits ? ` · ${p.visits} visits in total` : ''}`
+  return (
+    <span title={title} className={`inline-flex items-center gap-2 rounded-full bg-white/8 font-semibold text-white ring-1 ring-white/15 ${big ? 'px-4 py-2 text-[1.1vw]' : 'px-2.5 py-1 text-[11px]'}`}>
+      <span className="relative flex">
+        <Eye className={big ? 'h-[1.3vw] w-[1.3vw] text-brand' : 'h-3.5 w-3.5 text-brand'} />
+      </span>
+      <motion.span key={p.watching} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-bold tabular-nums">{p.watching}</motion.span>
+      <span className="text-soft">watching</span>
+      {detail && (
+        <>
+          <span className="text-white/25">|</span>
+          <ShieldCheck className={big ? 'h-[1.2vw] w-[1.2vw] text-emerald-300' : 'h-3.5 w-3.5 text-emerald-300'} />
+          <span className="tabular-nums">{p.admins}</span><span className="text-soft">admin{p.admins === 1 ? '' : 's'}</span>
+          {p.visits ? <><span className="text-white/25">|</span><span className="tabular-nums">{p.visits.toLocaleString()}</span><span className="text-soft">visits</span></> : null}
+        </>
+      )}
     </span>
   )
 }

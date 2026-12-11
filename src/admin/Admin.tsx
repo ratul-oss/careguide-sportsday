@@ -9,6 +9,7 @@ import type { AppState } from '../lib/types'
 import { useLive, StaticProvider } from '../lib/live'
 import { countChanges, loadDraft, publish, saveDraft, signIn, signOut, watchUser, type AdminUser } from '../lib/store'
 import { firebaseEnabled } from '../lib/firebase'
+import { markAdminPresence } from '../lib/usePresence'
 import { findIssues, type Issue } from '../lib/clashes'
 import { LogoTile, SportChip, Stars } from '../components/brand'
 import { Bracket } from '../components/Bracket'
@@ -123,6 +124,8 @@ function Console({ user }: { user: AdminUser }) {
   const [sportId, setSportId] = useState(() => sessionStorage.getItem('cg-admin-sport') ?? 'BD')
   const [preview, setPreview] = useState(true)
   const [busy, setBusy] = useState(false)
+  // counts this tab as "admin online" while the console is open
+  useEffect(() => { markAdminPresence(true); return () => markAdminPresence(false) }, [])
   useEffect(() => { sessionStorage.setItem('cg-admin-tab', tab) }, [tab])
   useEffect(() => { sessionStorage.setItem('cg-admin-sport', sportId) }, [sportId])
 

@@ -1,14 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { Maximize, Pause, Play, Trophy, X } from 'lucide-react'
+import { Maximize, Megaphone, Pause, Play, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allMatches, matchStatus, useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
 import { champion, sideLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { Avatar, AvatarStack, LogoTile, SportChip, SportIcon, Stars, Stripes } from '../components/brand'
-import { LiveIndicator, StatusBadge } from '../components/match'
+import { LiveIndicator, StatusBadge, ViewersPill } from '../components/match'
 import { Bracket } from '../components/Bracket'
+import { ShoutoutOverlay, teamTitle, useShoutouts } from '../components/Shoutout'
 
 const SLIDE_MS = 12000
 
@@ -62,10 +63,49 @@ function BigMatch({ sportId, matchId }: { sportId: string; matchId: string }) {
   )
 }
 
+/** Scrolling strip of the latest results along the bottom of the TV. */
+function Ticker() {
+  const { state } = useLive()
+  const done = allMatches(state).filter(({ m }) => m.winner).reverse().slice(0, 12)
+  if (!done.length) return null
+  const items = (sfx: string) => done.map(({ sport, m }) => {
+    const w = sideLabel(sport, m.winner === 'A' ? m.sideA : m.sideB)
+    const l = sideLabel(sport, m.winner === 'A' ? m.sideB : m.sideA)
+    return (
+      <span key={m.id + sfx} className="flex shrink-0 items-center gap-3 px-8">
+        <SportIcon id={sport.id} className="h-6 w-6" />
+        <span className="font-head text-sm font-bold uppercase tracking-widest" style={{ color: sportColor(sport.id) }}>{m.round}</span>
+        <Trophy className="h-5 w-5 text-brand" />
+        <span className="font-head text-xl font-extrabold">{teamTitle(w)}</span>
+        <span className="text-soft">beat</span>
+        <span className="text-xl text-soft">{teamTitle(l)}</span>
+        {m.score && <span className="font-display text-xl">{m.score}</span>}
+        <span className="ml-6 h-2 w-2 rounded-full bg-brand/60" />
+      </span>
+    )
+  })
+  const dur = Math.max(25, done.length * 8)
+  return (
+    <div className="relative z-10 mx-[2.5vw] mb-2 flex items-center overflow-hidden rounded-2xl glass">
+      <span className="relative z-10 flex shrink-0 items-center gap-2 bg-brand px-5 py-2.5 font-head text-sm font-extrabold uppercase tracking-widest text-white">
+        <Trophy className="h-4 w-4" /> Results
+      </span>
+      <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_4%,black_96%,transparent)]">
+        <motion.div className="flex w-max py-2" animate={{ x: ['0%', '-50%'] }} transition={{ duration: dur, ease: 'linear', repeat: Infinity }}>
+          {items('a')}{items('b')}
+        </motion.div>
+      </div>
+    </div>
+  )
+}
+
 export function TV() {
   const { state, clock } = useLive()
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [sound, setSound] = useState(() => localStorage.getItem('cg-tv-sound') !== 'off')
+  const shouts = useShoutouts()
+  const shouting = !!shouts.current
   const [ref, size] = useSize<HTMLDivElement>()
   const flat = allMatches(state)
   const live = flat.filter(({ m }) => matchStatus(m, clock) === 'live')
@@ -82,19 +122,20 @@ export function TV() {
   }, [live.length, results.length, state.sports])
 
   useEffect(() => {
-    if (paused) return
+    if (paused || shouting) return
     const id = setInterval(() => setI((x) => (x + 1) % slides.length), SLIDE_MS)
     return () => clearInterval(id)
-  }, [paused, slides.length])
+  }, [paused, shouting, slides.length])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') setI((x) => (x + 1) % slides.length)
       if (e.key === 'ArrowLeft') setI((x) => (x - 1 + slides.length) % slides.length)
       if (e.key === ' ') setPaused((p) => !p)
+      if (e.key === 'w' || e.key === 'W') shouts.replay()
     }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
-  }, [slides.length])
+  }, [slides.length, shouts])
   const slide = slides[i % slides.length]
   const timeNow = new Date(clock.now).toLocaleTimeString('en-US', { timeZone: state.event.timezone, hour: 'numeric', minute: '2-digit' })
 
@@ -114,9 +155,12 @@ export function TV() {
           </AnimatePresence>
         </div>
         <div className="ml-auto flex items-center gap-4">
+          <ViewersPill big detail />
           <LiveIndicator />
           <div className="font-display text-[3vw] tabular-nums">{timeNow}</div>
           <div className="flex gap-1 opacity-30 transition hover:opacity-100">
+            <button className="glass grid h-10 w-10 place-items-center rounded-xl" onClick={shouts.replay} aria-label="Replay last winner shoutout" title="Replay last winner (W)"><Megaphone className="h-4 w-4" /></button>
+            <button className="glass grid h-10 w-10 place-items-center rounded-xl" onClick={() => setSound((v) => { localStorage.setItem('cg-tv-sound', v ? 'off' : 'on'); return !v })} aria-label={sound ? 'Mute' : 'Sound on'}>{sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</button>
             <button className="glass grid h-10 w-10 place-items-center rounded-xl" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play' : 'Pause'}>{paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}</button>
             <button className="glass grid h-10 w-10 place-items-center rounded-xl" onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Full screen"><Maximize className="h-4 w-4" /></button>
             <Link to="/" className="glass grid h-10 w-10 place-items-center rounded-xl" aria-label="Exit"><X className="h-4 w-4" /></Link>
@@ -160,6 +204,7 @@ export function TV() {
           </motion.div>
         </AnimatePresence>
       </div>
+      <Ticker />
       <div className="relative z-10 flex gap-1.5 px-[2.5vw] pb-3">
         {slides.map((s, k) => (
           <button key={s.key} onClick={() => setI(k)} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10" aria-label={s.title}>
@@ -168,6 +213,7 @@ export function TV() {
         ))}
       </div>
       <Stripes moving />
+      <ShoutoutOverlay shout={shouts.current} pending={shouts.pending} sound={sound} onDone={shouts.done} />
     </div>
   )
 }
