@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
 import type { AppState } from '../lib/types'
-import { childrenOf, finalOf, matchById, sideLabel } from '../lib/bracket'
+import { childrenOf, finalOf, groupStandings, matchById, roundLabel, sideLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { Avatar, SportChip, SportIcon } from './brand'
 
@@ -126,7 +126,10 @@ export function ShoutoutOverlay({ shout, pending, sound, onDone }: { shout: Shou
     const win = sideLabel(sport!, m!.winner === 'A' ? m!.sideA : m!.sideB, mm)
     const lose = sideLabel(sport!, m!.winner === 'A' ? m!.sideB : m!.sideA, mm)
     const players = win.team?.players ?? []
-    const next = childrenOf(sport!, m!.id)[0]
+    const next = m!.group ? undefined : childrenOf(sport!, m!.id)[0]
+    const gst = m!.group ? groupStandings(sport!, m!.group) : null
+    const gpos = gst && win.teamId ? gst.rows.findIndex((r) => r.teamId === win.teamId) + 1 : 0
+    const gwins = gst && win.teamId ? gst.rows.find((r) => r.teamId === win.teamId)?.w ?? 0 : 0
     const nextOpp = next ? sideLabel(sport!, next.sideA?.type === 'winnerOf' && next.sideA.ref === m!.id ? next.sideB : next.sideA, mm) : null
     const n = Math.max(players.length, 1)
     const vh = typeof window === 'undefined' ? 800 : window.innerHeight
@@ -147,7 +150,7 @@ export function ShoutoutOverlay({ shout, pending, sound, onDone }: { shout: Shou
         <div className="relative z-10 flex h-full flex-col items-center justify-center px-[4vw] text-center">
           <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="flex items-center gap-3">
             <SportChip id={sport!.id} name={sport!.name} />
-            <span className="font-head text-[1.3vw] font-bold uppercase tracking-[0.25em] text-soft">{m!.round} · {m!.court}</span>
+            <span className="font-head text-[1.3vw] font-bold uppercase tracking-[0.25em] text-soft">{roundLabel(m!)} · {m!.court}</span>
           </motion.div>
 
           <motion.div
@@ -194,6 +197,14 @@ export function ShoutoutOverlay({ shout, pending, sound, onDone }: { shout: Shou
             {isFinal ? (
               <div className="glass-strong flex items-center gap-3 rounded-full px-8 py-3 font-head text-[1.5vw] font-extrabold uppercase tracking-widest text-brand">
                 <SportIcon id={sport!.id} className="h-[1.8vw] w-[1.8vw]" /> {sport!.name} champions 2026
+              </div>
+            ) : gst ? (
+              <div className="glass-strong flex items-center gap-4 rounded-full px-8 py-3 text-[1.4vw]">
+                <span className="font-head font-extrabold uppercase tracking-widest text-brand">Group {m!.group}</span>
+                <span className="font-bold">{gwins} win{gwins === 1 ? '' : 's'}</span>
+                <span className="text-soft">·</span>
+                <span className="font-bold">{gpos === 1 ? '1st' : gpos === 2 ? '2nd' : gpos === 3 ? '3rd' : `${gpos}th`} in the table</span>
+                {gst.complete && gpos > 0 && gpos <= 2 && <><span className="text-soft">·</span><span className="font-head font-extrabold uppercase text-emerald-300">Through to Round of 16</span></>}
               </div>
             ) : next ? (
               <div className="glass-strong flex items-center gap-4 rounded-full px-8 py-3 text-[1.4vw]">

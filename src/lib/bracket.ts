@@ -4,13 +4,94 @@ import { roundIndex } from './types'
 export const matchById = (sport: Sport) => new Map(sport.matches.map((m) => [m.id, m]))
 export const teamById = (sport: Sport) => new Map(sport.teams.map((t) => [t.id, t]))
 
+/** "Group A" for group-stage matches, otherwise the round name. */
+export const roundLabel = (m: Match) => (m.group ? `Group ${m.group}` : m.round)
+
 /** Short label used in brackets: "BD R16-3" -> "R16-3", "BD Final" -> "Final". */
 export const shortId = (id: string) => id.replace(/^[A-Z]{2}\s+/, '')
+
+// ---------------------------------------------------------------------------
+// Group stage
+// ---------------------------------------------------------------------------
+
+export interface StandingRow { teamId: string; p: number; w: number; l: number; pf: number; pa: number }
+export interface Standing { group: string; rows: StandingRow[]; played: number; total: number; complete: boolean }
+
+/** Group letters used by a sport, in order. */
+export const groupsOf = (sport: Sport) => [...new Set(sport.matches.filter((m) => m.group).map((m) => m.group!))].sort()
+
+/** Points from a score like "21-15" or "21–15, 18–21, 21-9"; the bigger total goes to the winner. */
+function scorePoints(score: string | null): [number, number] | null {
+  if (!score) return null
+  const pairs = [...score.matchAll(/(\d+)\s*[-–:]\s*(\d+)/g)].map((x) => [Number(x[1]), Number(x[2])])
+  if (!pairs.length) return null
+  return pairs.reduce<[number, number]>((acc, [a, b]) => [acc[0] + a, acc[1] + b], [0, 0])
+}
+
+const standingsCache = new WeakMap<Sport, Map<string, Standing>>()
+
+/**
+ * Group table: most wins first, then head-to-head (two teams level), then points
+ * difference, then points scored, then team order.
+ */
+export function groupStandings(sport: Sport, group: string): Standing {
+  let cache = standingsCache.get(sport)
+  if (!cache) { cache = new Map(); standingsCache.set(sport, cache) }
+  const hit = cache.get(group)
+  if (hit) return hit
+  const ms = sport.matches.filter((m) => m.group === group)
+  const rows = new Map<string, StandingRow>()
+  const row = (id: string) => { if (!rows.has(id)) rows.set(id, { teamId: id, p: 0, w: 0, l: 0, pf: 0, pa: 0 }); return rows.get(id)! }
+  for (const m of ms) {
+    const a = m.sideA?.type === 'team' ? m.sideA.ref : null
+    const b = m.sideB?.type === 'team' ? m.sideB.ref : null
+    if (a) row(a)
+    if (b) row(b)
+    if (!a || !b || !m.winner) continue
+    const [win, lose] = m.winner === 'A' ? [row(a), row(b)] : [row(b), row(a)]
+    win.p++; lose.p++; win.w++; lose.l++
+    const pts = scorePoints(m.score)
+    if (pts) {
+      const hi = Math.max(...pts), lo = Math.min(...pts)
+      win.pf += hi; win.pa += lo; lose.pf += lo; lose.pa += hi
+    }
+  }
+  const order = new Map(sport.teams.map((t, i) => [t.id, i]))
+  const beat = (x: string, y: string) => ms.some((m) => m.winner && ((m.sideA?.ref === x && m.sideB?.ref === y && m.winner === 'A') || (m.sideA?.ref === y && m.sideB?.ref === x && m.winner === 'B')))
+  const list = [...rows.values()]
+  list.sort((x, y) => {
+    if (y.w !== x.w) return y.w - x.w
+    const level = list.filter((r) => r.w === x.w)
+    if (level.length === 2) { if (beat(x.teamId, y.teamId)) return -1; if (beat(y.teamId, x.teamId)) return 1 }
+    const dx = x.pf - x.pa, dy = y.pf - y.pa
+    if (dy !== dx) return dy - dx
+    if (y.pf !== x.pf) return y.pf - x.pf
+    return (order.get(x.teamId) ?? 0) - (order.get(y.teamId) ?? 0)
+  })
+  const played = ms.filter((m) => m.winner).length
+  const st = { group, rows: list, played, total: ms.length, complete: ms.length > 0 && played === ms.length }
+  cache.set(group, st)
+  return st
+}
+
+/** Matches that must be finished before `m` can be played (feeder matches and whole groups). */
+export function feedersOf(sport: Sport, m: Match): Match[] {
+  const out: Match[] = []
+  for (const s of [m.sideA, m.sideB]) {
+    if (s?.type === 'winnerOf') { const f = sport.matches.find((x) => x.id === s.ref); if (f) out.push(f) }
+    if (s?.type === 'group') out.push(...sport.matches.filter((x) => x.group === s.ref))
+  }
+  return [...new Set(out)]
+}
 
 /** Resolve a side to a concrete team if known (directly, or through a decided feeder). */
 export function resolveTeam(sport: Sport, side: SideRef, mm = matchById(sport)): string | null {
   if (!side) return null
   if (side.type === 'team') return side.ref
+  if (side.type === 'group') {
+    const st = groupStandings(sport, side.ref)
+    return st.complete ? st.rows[(side.pos ?? 1) - 1]?.teamId ?? null : null
+  }
   const feeder = mm.get(side.ref)
   if (!feeder || !feeder.winner) return null
   return resolveTeam(sport, feeder.winner === 'A' ? feeder.sideA : feeder.sideB, mm)
@@ -20,6 +101,10 @@ export function resolveTeam(sport: Sport, side: SideRef, mm = matchById(sport)):
 export function possibleTeams(sport: Sport, side: SideRef, mm = matchById(sport)): string[] {
   if (!side) return []
   if (side.type === 'team') return [side.ref]
+  if (side.type === 'group') {
+    const st = groupStandings(sport, side.ref)
+    return st.complete ? [st.rows[(side.pos ?? 1) - 1]?.teamId].filter(Boolean) as string[] : st.rows.map((r) => r.teamId)
+  }
   const feeder = mm.get(side.ref)
   if (!feeder) return []
   if (feeder.winner) return possibleTeams(sport, feeder.winner === 'A' ? feeder.sideA : feeder.sideB, mm)
@@ -38,12 +123,16 @@ export function sideLabel(sport: Sport, side: SideRef, mm = matchById(sport), tm
   const tid = resolveTeam(sport, side, mm)
   if (tid) return { teamId: tid, team: tm.get(tid) ?? null, label: tm.get(tid)?.name ?? tid, pending: false }
   if (side?.type === 'winnerOf') return { teamId: null, team: null, label: `Winner ${shortId(side.ref)}`, pending: true }
+  if (side?.type === 'group') return { teamId: null, team: null, label: `${side.pos === 2 ? 'Runner-up' : 'Winner'} Group ${side.ref}`, pending: true }
   return { teamId: null, team: null, label: 'TBD', pending: true }
 }
 
 /** Matches that take the winner of `matchId`. */
-export const childrenOf = (sport: Sport, matchId: string) =>
-  sport.matches.filter((m) => m.sideA?.type === 'winnerOf' && m.sideA.ref === matchId || m.sideB?.type === 'winnerOf' && m.sideB.ref === matchId)
+export const childrenOf = (sport: Sport, matchId: string) => {
+  const g = sport.matches.find((m) => m.id === matchId)?.group
+  const feeds = (s: SideRef) => (s?.type === 'winnerOf' && s.ref === matchId) || (!!g && s?.type === 'group' && s.ref === g)
+  return sport.matches.filter((m) => feeds(m.sideA) || feeds(m.sideB))
+}
 
 /** Downstream matches that already have a result and would be undone if `matchId` changes. */
 export function downstreamDecided(sport: Sport, matchId: string): Match[] {

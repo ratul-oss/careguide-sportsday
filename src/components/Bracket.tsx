@@ -17,7 +17,9 @@ const HEAD = 34
 
 interface Node { m: Match; x: number; y: number; col: number }
 
-function layout(sport: Sport) {
+function layout(full: Sport) {
+  // group-stage matches are shown as group tables, not in the tree
+  const sport = full.matches.some((m) => m.group) ? { ...full, matches: full.matches.filter((m) => !m.group) } : full
   const rounds = roundsOf(sport)
   const mm = matchById(sport)
   const feeders = (m: Match) => [m.sideA, m.sideB].filter((s): s is NonNullable<SideRef> => s?.type === 'winnerOf').map((s) => mm.get(s.ref)).filter(Boolean) as Match[]

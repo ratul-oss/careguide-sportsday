@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion'
+import { GroupTables, GroupsNote } from '../components/Groups'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock3, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
-import { hasBye, matchById, possibleTeams, teamPath } from '../lib/bracket'
+import { hasBye, matchById, possibleTeams, teamPath, groupStandings } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { PageShell } from '../components/layout'
 import { Avatar, SectionTitle, SportChip } from '../components/brand'
@@ -71,8 +72,15 @@ export function SportPage() {
         {sport.open ? (
           <section className="mt-12"><OpenCard sport={sport} /></section>
         ) : (<>
+        {sport.matches.some((m) => m.group) && (
+          <section className="mt-12">
+            <SectionTitle kicker={sport.name} title="Group stage" />
+            <GroupsNote />
+            <GroupTables sport={sport} />
+          </section>
+        )}
         <section className="mt-12">
-          <SectionTitle kicker={sport.name} title="Knockout bracket" />
+          <SectionTitle kicker={sport.name} title={sport.matches.some((m) => m.group) ? 'Knockout stage' : 'Knockout bracket'} />
           <div className="glass rounded-3xl p-4 sm:p-6"><Bracket sport={sport} /></div>
         </section>
         <section className="mt-16">
@@ -105,7 +113,13 @@ export function TeamPage() {
   const color = sportColor(sport.id)
   const path = teamPath(sport, team.id)
   const mm = matchById(sport)
-  const eliminated = path.find((m) => m.winner && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).includes(team.id) && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).length === 1)
+  const groupOut = (() => {
+    const g = sport.matches.find((m) => m.group && (m.sideA?.ref === team.id || m.sideB?.ref === team.id))?.group
+    if (!g) return null
+    const st = groupStandings(sport, g)
+    return st.complete && st.rows.findIndex((r) => r.teamId === team.id) >= 2 ? { round: `Group ${g}` } : null
+  })()
+  const eliminated = groupOut ?? path.find((m) => !m.group && m.winner && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).includes(team.id) && possibleTeams(sport, m.winner === 'A' ? m.sideB : m.sideA, mm).length === 1)
   const first = firstMatchOf(sport, team.id)
   return (
     <PageShell>

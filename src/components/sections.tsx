@@ -5,11 +5,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import type { AppState, Sport } from '../lib/types'
 import { sportColor } from '../lib/types'
-import { champion, finalOf, hasBye, possibleTeams, teamPath, matchById } from '../lib/bracket'
+import { champion, finalOf, hasBye, possibleTeams, teamPath, matchById, roundLabel } from '../lib/bracket'
 import { eventInstant, fmt12, humanDuration, longDate, toMin } from '../lib/time'
 import { allMatches, matchStatus, useLive, type FlatMatch } from '../lib/live'
 import { Avatar, AvatarStack, LogoTile, SectionTitle, SportChip, SportIcon, Stars, Stripes, lighten } from './brand'
 import { MatchCard, StatusBadge, ViewersTile } from './match'
+import { GroupTables } from './Groups'
 import { Bracket } from './Bracket'
 
 // ---------------------------------------------------------------------------
@@ -287,7 +288,7 @@ export function PlayerSchedule({ name, onOpen }: { name: string; onOpen?: () => 
             <span className="w-20 font-display text-xl tabular-nums">{fmt12(m.start)}</span>
             <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: `${sportColor(sport.id)}33`, color: lighten(sportColor(sport.id)) }}><SportIcon id={sport.id} className="h-4 w-4" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-head text-sm font-bold">{sport.name} · {m.round}</span>
+              <span className="block truncate font-head text-sm font-bold">{sport.name} · {roundLabel(m)}</span>
               <span className="block truncate text-xs text-soft">{m.court} · {teamName}{possible ? ' · if you win' : ''}</span>
             </span>
             <StatusBadge status={matchStatus(m, clock)} compact />
@@ -448,7 +449,18 @@ export function Brackets({ filter }: { filter: string }) {
             <span className="text-sm text-soft">{s.open ? 'Open for all · no knockout' : s.format}</span>
             <Link to={`/sport/${s.id}`} className="ml-auto inline-flex items-center gap-1 font-head text-sm font-bold text-brand hover:underline">Open <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          {s.open ? <OpenCard sport={s} compact /> : <LazyMount minHeight={360}><Bracket sport={s} /></LazyMount>}
+          {s.open ? <OpenCard sport={s} compact /> : (
+            <>
+              {s.matches.some((m) => m.group) && (
+                <div className="mb-6">
+                  <div className="mb-2 font-head text-xs font-extrabold uppercase tracking-[0.25em] text-brand">Group stage · top two go through</div>
+                  <LazyMount minHeight={300}><GroupTables sport={s} compact /></LazyMount>
+                  <div className="mb-2 mt-6 font-head text-xs font-extrabold uppercase tracking-[0.25em] text-brand">Knockout stage</div>
+                </div>
+              )}
+              <LazyMount minHeight={360}><Bracket sport={s} /></LazyMount>
+            </>
+          )}
         </div>
       ))}
     </div>

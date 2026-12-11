@@ -2,7 +2,7 @@ import { CheckCircle2, Eraser, Radio, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import type { Match, Sport } from '../lib/types'
 import { sportColor } from '../lib/types'
-import { applyResult, downstreamDecided, sideLabel, shortId } from '../lib/bracket'
+import { applyResult, downstreamDecided, sideLabel, shortId, roundLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { setResultLive } from '../lib/store'
 import { matchStatus, useLive } from '../lib/live'
@@ -52,7 +52,7 @@ function ResultRow({ sport, m }: { sport: Sport; m: Match }) {
   return (
     <div className={`glass rounded-2xl p-3 ${matchStatus(m, clock) === 'live' ? 'ring-1 ring-live/60' : ''}`}>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-soft">
-        <span className="font-head font-bold text-white">{shortId(m.id)}</span> · {m.round} · {m.court} · {fmt12(m.start)}
+        <span className="font-head font-bold text-white">{shortId(m.id)}</span> · {roundLabel(m)} · {m.court} · {fmt12(m.start)}
         <span className="ml-auto"><StatusBadge status={matchStatus(m, clock)} compact /></span>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

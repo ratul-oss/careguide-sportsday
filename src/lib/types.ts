@@ -1,4 +1,8 @@
-export type SideRef = { type: 'team' | 'winnerOf'; ref: string } | null
+/**
+ * team: a fixed team · winnerOf: the winner of another match ·
+ * group: the team finishing `pos` (1 = winner, 2 = runner-up) in group `ref`
+ */
+export type SideRef = { type: 'team' | 'winnerOf' | 'group'; ref: string; pos?: number } | null
 
 export interface EventInfo {
   name: string
@@ -31,6 +35,8 @@ export interface Match {
   winner: 'A' | 'B' | null
   score: string | null
   pinned?: boolean
+  group?: string // group-stage matches: the group letter ("A")
+  no?: number // fixture number (M1, M2, ...) used to keep the published play order
 }
 
 export interface Sport {
@@ -61,7 +67,7 @@ export interface AppState {
   players: Record<string, Player>
 }
 
-export const ROUND_ORDER = ['Round 1', 'Round of 16', 'Quarter-final', 'Semi-final', 'Final']
+export const ROUND_ORDER = ['Group stage', 'Round 1', 'Round of 16', 'Quarter-final', 'Semi-final', 'Final']
 export const roundIndex = (r: string) => {
   const i = ROUND_ORDER.indexOf(r)
   return i < 0 ? 0 : i

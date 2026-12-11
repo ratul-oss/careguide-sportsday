@@ -1,7 +1,7 @@
 import type { AppState, Match, Sport } from './types'
 import { roundIndex } from './types'
 import { fromMin, toMin } from './time'
-import { matchById, possiblePlayers, teamById } from './bracket'
+import { feedersOf, matchById, possiblePlayers, teamById } from './bracket'
 
 export interface Placement {
   sportId: string
@@ -46,7 +46,7 @@ function buildJobs(state: AppState): Job[] {
     const mm = matchById(sport)
     const tm = teamById(sport)
     for (const match of sport.matches) {
-      const feeders = [match.sideA, match.sideB].filter((s) => s?.type === 'winnerOf').map((s) => s!.ref)
+      const feeders = feedersOf(sport, match).map((f) => f.id)
       jobs.push({
         sport,
         match,
@@ -68,7 +68,9 @@ export function scheduleOnce(state: AppState, seed = 0, jobs = buildJobs(state))
   const first = toMin(state.event.firstMatch)
   const rand = rng(seed)
   const key = new Map<string, number>()
-  for (const j of jobs) key.set(j.match.id, seed === 0 ? roundIndex(j.match.round) : roundIndex(j.match.round) * 0.5 + rand() * 2)
+  // Matches with a fixture number (M1, M2, ...) keep that order; others go round by round.
+  const base = (m: Match) => (m.no ? m.no / 100 : roundIndex(m.round))
+  for (const j of jobs) key.set(j.match.id, seed === 0 || j.match.no ? base(j.match) : roundIndex(j.match.round) * 0.5 + rand() * 2)
 
   const placements = new Map<string, Placement>()
   const playerBusy = new Map<string, [number, number][]>()

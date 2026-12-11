@@ -4,11 +4,12 @@ import { Maximize, Megaphone, Pause, Play, Trophy, Volume2, VolumeX, X } from 'l
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allMatches, matchStatus, useLive } from '../lib/live'
 import { sportColor } from '../lib/types'
-import { champion, sideLabel } from '../lib/bracket'
+import { champion, sideLabel, roundLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { Avatar, AvatarStack, LogoTile, SportChip, SportIcon, Stars, Stripes } from '../components/brand'
 import { LiveIndicator, StatusBadge, ViewersPill } from '../components/match'
 import { Bracket } from '../components/Bracket'
+import { GroupTables } from '../components/Groups'
 import { ShoutoutOverlay, teamTitle, useShoutouts } from '../components/Shoutout'
 
 const SLIDE_MS = 12000
@@ -48,7 +49,7 @@ function BigMatch({ sportId, matchId }: { sportId: string; matchId: string }) {
       <span className="absolute inset-y-0 left-0 w-2" style={{ background: color }} />
       <div className="mb-4 flex items-center gap-3">
         <SportChip id={sport.id} name={sport.name} />
-        <span className="truncate font-head text-[1vw] font-bold uppercase tracking-wider text-soft">{m.round} · {m.court}</span>
+        <span className="truncate font-head text-[1vw] font-bold uppercase tracking-wider text-soft">{roundLabel(m)} · {m.court}</span>
         <span className="ml-auto flex items-center gap-3">
           <span className="whitespace-nowrap font-display text-[1.6vw]">{fmt12(m.start)}</span>
           <StatusBadge status={matchStatus(m, clock)} compact />
@@ -74,7 +75,7 @@ function Ticker() {
     return (
       <span key={m.id + sfx} className="flex shrink-0 items-center gap-3 px-8">
         <SportIcon id={sport.id} className="h-6 w-6" />
-        <span className="font-head text-sm font-bold uppercase tracking-widest" style={{ color: sportColor(sport.id) }}>{m.round}</span>
+        <span className="font-head text-sm font-bold uppercase tracking-widest" style={{ color: sportColor(sport.id) }}>{roundLabel(m)}</span>
         <Trophy className="h-5 w-5 text-brand" />
         <span className="font-head text-xl font-extrabold">{teamTitle(w)}</span>
         <span className="text-soft">beat</span>
@@ -116,7 +117,11 @@ export function TV() {
     const s: { key: string; title: string; kicker: string }[] = []
     s.push({ key: 'now', title: live.length ? 'Now playing' : 'Up next', kicker: live.length ? 'Live' : 'Coming up' })
     if (live.length) s.push({ key: 'next', title: 'Up next', kicker: 'Coming up' })
-    for (const sp of state.sports) if (!sp.open) s.push({ key: 'bracket:' + sp.id, title: sp.name, kicker: 'Knockout bracket' })
+    for (const sp of state.sports) {
+      if (sp.open) continue
+      if (sp.matches.some((m) => m.group)) s.push({ key: 'groups:' + sp.id, title: `${sp.name} groups`, kicker: 'Group stage' })
+      s.push({ key: 'bracket:' + sp.id, title: sp.matches.some((m) => m.group) ? `${sp.name} knockout` : sp.name, kicker: 'Knockout bracket' })
+    }
     if (state.sports.some((sp) => sp.open)) s.push({ key: 'open', title: 'Open for all', kicker: 'Just turn up' })
     s.push({ key: 'results', title: results.length ? 'Results' : 'Champions', kicker: results.length ? 'Latest' : 'Glory' })
     return s
@@ -150,7 +155,7 @@ export function TV() {
           <div className="font-head text-[1vw] font-extrabold uppercase tracking-[0.3em] text-brand">Care Guide Sports Day 2026</div>
           <AnimatePresence mode="wait">
             <motion.div key={slide.key} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -20, opacity: 0 }} className="flex items-center gap-3 font-display text-[3.6vw] uppercase leading-none">
-              {slide.key.startsWith('bracket:') && <SportIcon id={slide.key.split(':')[1]} className="h-[3vw] w-[3vw] text-brand" />}
+              {(slide.key.startsWith('bracket:') || slide.key.startsWith('groups:')) && <SportIcon id={slide.key.split(':')[1]} className="h-[3vw] w-[3vw] text-brand" />}
               {slide.title}
             </motion.div>
           </AnimatePresence>
@@ -190,6 +195,10 @@ export function TV() {
                 ))}
               </div>
             )}
+            {slide.key.startsWith('groups:') && (() => {
+              const sp = state.sports.find((s) => s.id === slide.key.split(':')[1])
+              return sp ? <div className="h-full overflow-hidden"><GroupTables sport={sp} tv /></div> : null
+            })()}
             {slide.key.startsWith('bracket:') && (() => {
               const sp = state.sports.find((s) => s.id === slide.key.split(':')[1])
               return sp ? <div className="glass h-full rounded-3xl p-5"><Bracket sport={sp} fit={{ w: size.w - 40, h: size.h - 60 }} /></div> : null

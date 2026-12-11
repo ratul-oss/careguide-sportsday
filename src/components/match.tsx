@@ -4,7 +4,7 @@ import { CheckCircle2, Clock3, Eye, MapPin, ShieldCheck, Trophy, WifiOff } from 
 import { useEffect, useState } from 'react'
 import type { Match, Sport } from '../lib/types'
 import { sportColor } from '../lib/types'
-import { matchById, sideLabel, shortId, teamById } from '../lib/bracket'
+import { matchById, sideLabel, shortId, teamById, roundLabel } from '../lib/bracket'
 import { fmt12 } from '../lib/time'
 import { matchStatus, useLive, type Status } from '../lib/live'
 import { AvatarStack, SportChip } from './brand'
@@ -74,7 +74,7 @@ export function MatchCard({ sport, m, showPlayers = true, highlight }: { sport: 
       <header className="mb-2 flex flex-wrap items-center gap-2 pl-1.5">
         <SportChip id={sport.id} name={sport.name} small />
         <span className="font-head text-[11px] font-bold uppercase tracking-wider text-soft">
-          {m.round} · {shortId(m.id)}
+          {roundLabel(m)} · {shortId(m.id)}
         </span>
         <span className="ml-auto"><StatusBadge status={status} compact /></span>
       </header>

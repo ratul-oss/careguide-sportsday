@@ -1,5 +1,5 @@
 import type { AppState, Match, Sport } from './types'
-import { matchById, possiblePlayers, shortId, teamById } from './bracket'
+import { feedersOf, matchById, possiblePlayers, shortId, teamById } from './bracket'
 import { fmt12, toMin } from './time'
 
 export interface Issue {
@@ -33,10 +33,8 @@ export function findIssues(state: AppState): Issue[] {
         issues.push({ kind: 'window', message: `${m.id} (${fmt12(m.start)}–${fmt12(m.end)}) is outside ${fmt12(state.event.firstMatch)}–${fmt12(state.event.closing)}`, matchIds: [m.id] })
       if (!sport.courts.includes(m.court))
         issues.push({ kind: 'court', message: `${m.id} is on "${m.court}", which is not a ${sport.name} court`, matchIds: [m.id] })
-      for (const side of [m.sideA, m.sideB]) {
-        if (side?.type !== 'winnerOf') continue
-        const f = mm.get(side.ref)
-        if (f && toMin(f.end) > toMin(m.start))
+      for (const f of feedersOf(sport, m)) {
+        if (toMin(f.end) > toMin(m.start))
           issues.push({ kind: 'order', message: `${m.id} starts before its feeder ${shortId(f.id)} ends`, matchIds: [m.id, f.id] })
       }
     }
