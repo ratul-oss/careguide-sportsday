@@ -562,8 +562,8 @@ export function SportPoster({ sport }: { sport: Sport }) {
           ))}
         </div>
         <div className="mt-8 flex flex-wrap justify-between gap-2 font-head font-bold">
-          <span>{sport.format} · lose once and you're out</span>
-          <span className="text-brand">Report 5 min before your match</span>
+          <span>{sport.open ? 'Open play · come and go as you like' : `${sport.format} · lose once and you're out`}</span>
+          <span className="text-brand">{sport.open ? 'Everyone is welcome' : 'Report 5 min before your match'}</span>
         </div>
       </div>
       <Stripes large moving />
