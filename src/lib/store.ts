@@ -277,6 +277,9 @@ export function watchUser(cb: (u: AdminUser | null, loading: boolean) => void): 
     if (cancelled) return
     cb({ email: u.email.toLowerCase(), name: u.displayName ?? u.email, photo: u.photoURL ?? undefined, role }, false)
     })
+  }).catch(() => {
+    // sign-in code could not load (offline, or a page left open across a deploy): treat as signed out
+    if (!cancelled) cb(null, false)
   })
   return () => { cancelled = true; unsub() }
 }
