@@ -1,9 +1,11 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { LiveProvider, useLive } from './lib/live'
 import { LogoTile } from './components/brand'
 import { Home, NotFound, PlayerPage, SportPage, TeamPage } from './pages/View'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { ClosedPage } from './components/Closed'
+import { signIn, watchUser, type AdminUser } from './lib/store'
 import { Intro } from './components/layout'
 
 const TV = lazy(() => import('./pages/TV').then((m) => ({ default: m.TV })))
@@ -28,6 +30,27 @@ function Ready({ children }: { children: React.ReactNode }) {
   )
 }
 
+/**
+ * Event over: every link shows the closed page. On the admin link, a signed-in admin still gets the
+ * panel (with a "Reopen site" button); everyone else sees the closed page with a sign-in button.
+ */
+function ClosedGate({ children }: { children: React.ReactNode }) {
+  const { state } = useLive()
+  const { pathname } = useLocation()
+  const closed = !!state.event.closed
+  const isAdminLink = pathname === '/admin'
+  const [user, setUser] = useState<AdminUser | null>(null)
+  const [loading, setLoading] = useState(true)
+  useEffect(() => (closed && isAdminLink ? watchUser((u, l) => { setUser(u); setLoading(l) }) : undefined), [closed, isAdminLink])
+  if (!closed) return <>{children}</>
+  if (isAdminLink) {
+    if (loading) return <Loading />
+    if (user?.role) return <>{children}</>
+    return <ClosedPage state={state} onSignIn={() => { signIn().catch(() => {}) }} />
+  }
+  return <ClosedPage state={state} tv={pathname === '/tv'} />
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -35,6 +58,7 @@ export default function App() {
         <HashRouter>
           <Intro />
           <Ready>
+          <ClosedGate>
           <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -47,6 +71,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
+          </ClosedGate>
           </Ready>
         </HashRouter>
       </LiveProvider>

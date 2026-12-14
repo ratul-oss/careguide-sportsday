@@ -2,12 +2,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle, ArrowLeft, CalendarClock, Database, Eye, EyeOff, History, ListChecks, LogIn, LogOut, Network, RotateCcw,
-  Send, ShieldCheck, ShieldX, UserCog, Users,
+  Power, Send, ShieldCheck, ShieldX, UserCog, Users,
 } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { AppState } from '../lib/types'
 import { useLive, StaticProvider } from '../lib/live'
-import { countChanges, loadDraft, publish, saveDraft, signIn, signOut, watchUser, type AdminUser } from '../lib/store'
+import { countChanges, loadDraft, publish, saveDraft, setSiteClosed, signIn, signOut, watchUser, type AdminUser } from '../lib/store'
 import { firebaseEnabled } from '../lib/firebase'
 import { markAdminPresence } from '../lib/usePresence'
 import { findIssues, type Issue } from '../lib/clashes'
@@ -199,6 +199,25 @@ function Console({ user }: { user: AdminUser }) {
   const hardIssues = issues.filter((i) => i.kind !== 'team').length
   const sport = draft.sports.find((s) => s.id === sportId) ?? draft.sports[0]
 
+  const toggleSite = async (close: boolean) => {
+    const ok = await confirm(
+      close ? 'Close the site?' : 'Reopen the site?',
+      close ? 'Everyone who opens the public link or the TV will see the "That\'s a wrap" page until you reopen it. You stay signed in here.' : 'The public link and the TV go back to the live schedule for everyone.',
+      close ? 'Close site' : 'Reopen site',
+      close,
+    )
+    if (!ok) return
+    setBusy(true)
+    try {
+      await setSiteClosed(close, user.email)
+      toast(close ? 'Site closed. Every link now shows the event-over page.' : 'Site reopened.')
+    } catch (e) {
+      toast('Could not change the site: ' + (e as Error).message, 'err')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <Ctx.Provider value={{ user, live, draft, base, dirty, changes, update, replaceDraft, patchBoth, sportId: sport?.id ?? 'BD', setSportId, issues, doPublish }}>
       <div className="min-h-dvh">
@@ -223,9 +242,18 @@ function Console({ user }: { user: AdminUser }) {
                 {user.photo && <img src={user.photo} alt="" className="h-7 w-7 rounded-full" />}
                 {user.email} · {user.role}
               </span>
+              {!live.event.closed && <Btn kind="soft" onClick={() => toggleSite(true)} title="Event over: switch every link to the closed page"><Power className="h-4 w-4" /> Close site</Btn>}
               <Btn kind="soft" onClick={() => signOut()} title="Sign out"><LogOut className="h-4 w-4" /></Btn>
             </div>
           </div>
+          {live.event.closed && (
+            <div className="flex flex-wrap items-center gap-3 border-y border-brand/30 bg-brand/15 px-3 py-2 text-sm sm:px-5">
+              <Power className="h-4 w-4 text-brand" />
+              <span className="font-head font-bold">The site is closed.</span>
+              <span className="text-soft">Visitors, the TV and the admin link show the &ldquo;That&rsquo;s a wrap&rdquo; page. You can still work here.</span>
+              <Btn kind="primary" className="ml-auto" disabled={busy} onClick={() => toggleSite(false)}><Power className="h-4 w-4" /> Reopen site</Btn>
+            </div>
+          )}
           <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 sm:px-5">
             {TABS.map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)} className={`relative flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 font-head text-sm font-bold transition ${tab === t.id ? 'text-white' : 'text-soft hover:text-white'}`}>

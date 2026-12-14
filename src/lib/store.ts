@@ -357,6 +357,13 @@ function pushLocalLog(e: Omit<LogEntry, 'id' | 'at'>) {
   window.dispatchEvent(new Event('cg-local-log'))
 }
 
+/** Switch the whole site off (event over) or back on. Only this one field of event/main is written. */
+export async function setSiteClosed(closed: boolean, by: string) {
+  if (!firebaseEnabled || !db) throw new Error('Firebase is not connected')
+  await setDoc(doc(db, 'event/main'), { closed }, { merge: true })
+  await addLog(by, closed ? 'Closed the site: every link shows the event-over page' : 'Reopened the site')
+}
+
 export async function addLog(by: string, summary: string, before?: AppState) {
   const entry = { by, summary, ...(before ? { before: JSON.stringify(stripPhotos(before)) } : {}) }
   if (!firebaseEnabled || !db) return pushLocalLog(entry)

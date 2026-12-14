@@ -14,6 +14,8 @@ export interface EventInfo {
   dayEnd: string
   closing: string
   minGapMinutes: number
+  /** the event is over: every link shows the "That's a wrap" page until an admin reopens the site */
+  closed?: boolean
 }
 
 export interface Team {
